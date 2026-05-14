@@ -1170,3 +1170,44 @@ a {
 }
 .globe-col:last-child { border-right: none; }
 @media (max-width: 980px) { .globe-col { border-right: none; } }
+
+/* ─── HeadlineLink with thumbnail variant ──────────────────────────────── */
+.h-link.with-image {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 12px;
+    padding: 6px 0 10px;
+    border-bottom: 1px dashed rgba(0,0,0,0.12);
+    margin-bottom: 4px;
+}
+.h-link.with-image .h-thumb {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(0,0,0,0.08);
+    filter: saturate(0.95) contrast(1.03);
+}
+.h-link.with-image .h-body { min-width: 0; }
+.h-link.with-image .h-body a {
+    font-size: 16px;
+    line-height: 1.22;
+}
+@media (max-width: 460px) {
+    .h-link.with-image { grid-template-columns: 90px 1fr; gap: 10px; }
+}
+
+/* Globe section — leading thumb pops a touch larger */
+.globe-col .h-link.with-image {
+    grid-template-columns: 130px 1fr;
+}
+.globe-col .h-link.with-image .h-body a {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+/* Slight image fade on hover for delight */
+.h-link.with-image:hover .h-thumb {
+    filter: saturate(1.05) contrast(1.05);
+    transition: filter 0.18s ease;
+}

@@ -111,24 +111,33 @@ function AdSlot({ size = "rectangle", network = "google" }) {
   );
 }
 
-/* ─── DENSE HEADLINE LINK (no thumbnail) ───────────────────────────────── */
-function HeadlineLink({ article, emphasis, onClick }) {
+/* ─── DENSE HEADLINE LINK (optional small thumbnail) ───────────────────── */
+function HeadlineLink({ article, emphasis, withImage, onClick }) {
   return (
     <div
-      className={`h-link${emphasis ? " emphasis" : ""}`}
+      className={`h-link${emphasis ? " emphasis" : ""}${withImage ? " with-image" : ""}`}
       data-testid={`story-link-${article.id}`}
       onClick={() => onClick(article)}
     >
-      <a
-        href={article.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => { e.stopPropagation(); onClick(article); }}
-      >
-        {article.headline}
-      </a>
-      <div className="h-source">
-        {article.source}{article.clicks_24h > 0 && ` · ${article.clicks_24h} reads`} · {timeAgo(article.published_at)}
+      {withImage && article.image && (
+        <div
+          className="h-thumb"
+          style={{ backgroundImage: `url('${article.image}')` }}
+          aria-hidden="true"
+        />
+      )}
+      <div className="h-body">
+        <a
+          href={article.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => { e.stopPropagation(); onClick(article); }}
+        >
+          {article.headline}
+        </a>
+        <div className="h-source">
+          {article.source}{article.clicks_24h > 0 && ` · ${article.clicks_24h} reads`} · {timeAgo(article.published_at)}
+        </div>
       </div>
     </div>
   );
@@ -143,8 +152,15 @@ function NewsColumn({ articles, columnIndex, onOpen, header }) {
       {groups.map((grp, gi) => (
         <div key={gi}>
           <div className="h-group">
-            {grp.map((a) => (
-              <HeadlineLink key={a.id} article={a} emphasis={a.clicks_24h >= 3} onClick={onOpen} />
+            {grp.map((a, idx) => (
+              <HeadlineLink
+                key={a.id}
+                article={a}
+                emphasis={a.clicks_24h >= 3}
+                /* one thumbnail per group for visual rhythm — leads the group */
+                withImage={idx === 0}
+                onClick={onOpen}
+              />
             ))}
           </div>
           {gi === 0 && <AdSlot size="rectangle" network={columnIndex === 1 ? "microsoft" : "google"} />}
@@ -188,8 +204,15 @@ function TopGlobeSection({ articles, onOpen }) {
         {cols.map((c, idx) => (
           <div key={idx} className="globe-col" data-testid={`globe-col-${idx + 1}`}>
             <div className="h-colhead">{headers[idx]}</div>
-            {c.map((a) => (
-              <HeadlineLink key={a.id} article={a} emphasis={a.clicks_24h >= 3} onClick={onOpen} />
+            {c.map((a, i) => (
+              <HeadlineLink
+                key={a.id}
+                article={a}
+                emphasis={a.clicks_24h >= 3}
+                /* lead story in each column gets the image */
+                withImage={i === 0}
+                onClick={onOpen}
+              />
             ))}
           </div>
         ))}
