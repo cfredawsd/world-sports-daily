@@ -46,10 +46,30 @@ a {
 /* ---------- Masthead ---------- */
 .masthead {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    padding: 18px 0 12px;
+    gap: 28px;
+    padding: 18px 0 16px;
     border-bottom: 3px solid var(--ink);
+}
+.masthead-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.masthead-logo {
+    width: clamp(280px, 42vw, 560px);
+    height: auto;
+    display: block;
+    /* The supplied logo has a white plate behind it; soften the edge so it
+       sits comfortably on the paper background. */
+    background: #fff;
+    border-radius: 4px;
+    padding: 6px 10px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 4px 4px 0 rgba(0, 0, 0, 0.05);
 }
 .masthead h1 {
     font-family: "Bebas Neue", sans-serif;
@@ -68,6 +88,7 @@ a {
     font-size: 14px;
     max-width: 280px;
     text-align: right;
+    flex-shrink: 0;
 }
 .masthead .edition {
     font-family: "DM Mono", monospace;
@@ -76,8 +97,20 @@ a {
     letter-spacing: 0.18em;
     border: 1px solid var(--ink);
     padding: 4px 10px;
-    margin-top: 8px;
     display: inline-block;
+}
+@media (max-width: 720px) {
+    .masthead {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .masthead .tagline {
+        text-align: left;
+        max-width: 100%;
+    }
+    .masthead-logo {
+        width: 90%;
+    }
 }
 
 /* ---------- Live ticker ---------- */

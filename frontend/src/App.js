@@ -190,12 +190,15 @@ function App() {
     <div className="App">
       <div className="wsd-page">
         <header className="masthead" data-testid="masthead">
-          <div>
-            <h1>
-              World <span className="red">Sports</span> Daily
-            </h1>
+          <div className="masthead-brand">
+            <img
+              src="/assets/wsd-logo.png"
+              alt="World Sports Daily"
+              className="masthead-logo"
+              data-testid="masthead-logo"
+            />
             <div className="edition">
-              Edition · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+              Edition · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · Issue 001
             </div>
           </div>
           <div className="tagline">
