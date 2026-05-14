@@ -185,6 +185,33 @@ function BreakingStrip({ articles, onOpen }) {
   );
 }
 
+/* ─── TOP GLOBE SECTION — 3 distinct columns of pure headlines ─────────── */
+function TopGlobeSection({ articles, onOpen }) {
+  if (!articles || articles.length === 0) return null;
+  // Round-robin into 3 columns; show ~5 per column for an above-the-fold preview.
+  const cols = [[], [], []];
+  articles.slice(0, 18).forEach((a, i) => cols[i % 3].push(a));
+  const headers = ["The Front Page", "What's Buzzing", "Beyond the Big Five"];
+  return (
+    <section className="globe-top" data-testid="top-globe-section">
+      <header className="globe-top-head">
+        <h2 data-testid="top-globe-title">Top Sports News from around the Globe</h2>
+        <span className="globe-top-accent">Live · refreshed every 20 min</span>
+      </header>
+      <div className="globe-top-grid">
+        {cols.map((c, idx) => (
+          <div key={idx} className="globe-col" data-testid={`globe-col-${idx + 1}`}>
+            <div className="h-colhead">{headers[idx]}</div>
+            {c.map((a) => (
+              <HeadlineLink key={a.id} article={a} emphasis={a.clicks_24h >= 3} onClick={onOpen} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function FeaturedTwoUp({ articles, onOpen }) {
   const feats = articles.slice(0, 2);
   if (feats.length < 2) return null;
@@ -424,10 +451,13 @@ function App() {
           <AdPartnerView onBack={() => setView("home")} />
         ) : (
           <>
-            <LiveTicker scores={scores} />
-            {!loading && <BreakingStrip articles={breaking} onOpen={openArticle} />}
-            <div className="d-topbanner-wrap"><AdSlot size="leaderboard" network="google" /></div>
-            {!loading && activeSport === "all" && <FeaturedTwoUp articles={featured} onOpen={openArticle} />}
+            {activeSport === "all" && (
+              <>
+                <LiveTicker scores={scores} />
+                {!loading && <TopGlobeSection articles={frontPage} onOpen={openArticle} />}
+                <div className="d-topbanner-wrap"><AdSlot size="leaderboard" network="google" /></div>
+              </>
+            )}
 
             <SportsReel activeSport={activeSport} onPickSport={pickSport} onPickVariant={pickVariant} />
 

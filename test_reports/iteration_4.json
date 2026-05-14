@@ -1,0 +1,34 @@
+{
+  "summary": "Focused Playwright regression for iteration-4 frontend changes: TopGlobeSection + conditional ticker/globe/leaderboard hide on sport sub-pages + tab-style Sports NAV. ALL 10 spec items PASS. On home/All: live-ticker, top-globe-section, adslot-leaderboard are visible in that vertical order (ticker.bottom=406 → globe.top=422 → leader.top=951). globe-top-title reads exactly 'Top Sports News from around the Globe'. 3 columns (globe-col-1/2/3) present with kicker headers ['The Front Page', \"What's Buzzing\", 'Beyond the Big Five'] and no inline thumbnails (no img / .h-thumb under top-globe-section). Each column has 6 headline links (front-page round-robin). Sports NAV is now tab-style: active .reel-item computed styles → background rgba(0,0,0,0), border-radius 0px, border-bottom 3px rgb(255,48,36) signal-red. Sport sub-pages (Soccer, Tennis, Cricket+T20 variant) correctly remove live-ticker, top-globe-section, AND adslot-leaderboard from the DOM, while sports-reel and story-grid (or empty-state) remain visible. Clicking masthead-wordmark restores all three top elements. Chevron dropdown reel-caret-cricket opens reel-menu-cricket with 6 variants (Test/One Day/T20/The Hundred/Women's/Beach Cricket); clicking reel-variant-cricket-t20 sets variant-chip='T20' and filters articles. BreakingStrip and FeaturedTwoUp are NOT rendered anywhere (dead code in App.js, as noted). Zero console/page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_wsd_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Cleanup (non-blocking): delete BreakingStrip and FeaturedTwoUp component definitions from App.js — confirmed unrendered.",
+    "Carry-over from iter 3: split App.js (~520 lines now) into /components/{SportsReel,TopGlobeSection,NewsColumn,AdSlot,GTWSPanel,AdPartnerView}.jsx before the file crosses the 700-line threshold.",
+    "Carry-over from iter 3: when both sport.cat and a variant are set (e.g., Cricket + T20), variant overrides sport.q — Cricket T20 surfaces zero results in current ingest (empty-state observed). Consider sending both q=variant and category in /api/news for tighter relevance."
+  ],
+  "critical_code_review_comments": [
+    "App.js: TopGlobeSection slices frontPage to 18 then round-robins into 3 cols of 6 each — confirmed visually and via DOM (counts=[6,6,6]). Good.",
+    "App.js conditional at line 454 wraps LiveTicker + TopGlobeSection + leaderboard ad in {activeSport === 'all' && ...} — verified by DOM-absence (not just CSS hide) on Soccer/Tennis/Cricket, which is the correct approach.",
+    "App.css lines 1089-1130 override the original .reel-* pill styles at the bottom of the file. This relies on cascade ordering rather than removing the original block — works but is brittle. Recommend removing the pre-existing .reel-item pill styles (lines ~898-944) in a follow-up cleanup so the tab style is the single source of truth.",
+    "BreakingStrip + FeaturedTwoUp + their useMemo'd `breaking` and `featured` arrays in App.js are unused dead code. Cleanup recommended.",
+    "AdSlot remains a visual placeholder (MOCKED — no Google AdSense / Microsoft Audience tags wired).",
+    "GTWS calendar/athletes remain static client-side (MOCKED, acknowledged POC data)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "100% (10/10 spec items)"},
+  "test_credentials": "N/A — public read-only site",
+  "seed_data_creation": "None — used existing ingested articles from previous iterations.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iteration-4 verified: ticker+top-globe+leaderboard correctly gated by activeSport==='all'; tab-style nav confirmed (transparent bg, 0 border-radius, 3px signal-red bottom on .reel-item.active). Backend was explicitly out-of-scope this iteration per E1's note; the iter-3 pytest suite at /app/backend/tests/test_wsd_api.py (22 cases) is still the regression baseline. Known carry-over: Cricket+T20 returns empty-state (variant search overrides category q).",
+  "mocked_apis_acknowledged": ["GTWS calendar/athletes (static client-side)", "AdSlot components (visual placeholders, no real ad network tags)", "Live scores fallback when TheSportsDB returns no live events"]
+}
