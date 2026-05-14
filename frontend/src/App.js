@@ -190,14 +190,23 @@ function App() {
     <div className="App">
       <div className="wsd-page">
         <header className="masthead" data-testid="masthead">
-          <img
-            src="/assets/wsd-logo.png"
-            alt="World Sports Daily"
-            className="masthead-logo"
-            data-testid="masthead-logo"
-          />
           <div className="edition" data-testid="edition">
             Edition · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · Issue 001
+          </div>
+          <div className="masthead-lockup">
+            <img
+              src="/assets/wsd-globe.png"
+              alt=""
+              aria-hidden="true"
+              className="masthead-globe"
+              data-testid="masthead-globe"
+            />
+            <img
+              src="/assets/wsd-wordmark.png"
+              alt="World Sports Daily"
+              className="masthead-wordmark"
+              data-testid="masthead-wordmark"
+            />
           </div>
           <div className="tagline">
             The front page of global sports. Headlines from the publishers that

@@ -45,21 +45,49 @@ a {
 
 /* ---------- Masthead ---------- */
 .masthead {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     gap: 8px;
-    padding: 22px 0 16px;
+    padding: 18px 0 16px;
     border-bottom: 3px solid var(--ink);
 }
-.masthead-logo {
-    width: clamp(260px, 38vw, 520px);
+.masthead .edition {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    font-family: "DM Mono", monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--ink);
+    /* frame removed per request */
+    border: none;
+    padding: 0;
+    background: transparent;
+}
+.masthead-lockup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Negative gap pulls the wordmark up so the globe appears to sit higher
+       relative to the title. Tweak this value to taste. */
+    gap: 0;
+}
+.masthead-globe {
+    width: clamp(220px, 32vw, 420px);
     height: auto;
     display: block;
-    /* Strip the white plate by multiplying with the paper background. */
     mix-blend-mode: multiply;
-    background: transparent;
+    margin-bottom: -34px;
+}
+.masthead-wordmark {
+    width: clamp(260px, 38vw, 500px);
+    height: auto;
+    display: block;
+    mix-blend-mode: multiply;
 }
 .masthead h1 {
     font-family: "Bebas Neue", sans-serif;
@@ -79,18 +107,15 @@ a {
     max-width: 520px;
     text-align: center;
     line-height: 1.45;
-}
-.masthead .edition {
-    font-family: "DM Mono", monospace;
-    font-size: 9px;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    border: 1px solid var(--ink);
-    padding: 2px 8px;
-    display: inline-block;
+    margin-top: 4px;
 }
 @media (max-width: 720px) {
-    .masthead-logo {
+    .masthead .edition {
+        position: static;
+        align-self: flex-start;
+    }
+    .masthead-globe,
+    .masthead-wordmark {
         width: 86%;
     }
 }
