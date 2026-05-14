@@ -32,15 +32,18 @@ Wireframe → dynamic sports news aggregator, DoorDash-style menu curator.
 
 ## Front-end layout
 - **Masthead** — edition strap top-left (no frame), centered globe + wordmark, one-line italic tagline below.
-- **Live ticker** — TheSportsDB scores with placeholder fallback.
-- **Breaking strip** — always-global front-page (10 headlines).
-- **Top leaderboard ad** 728×90 (Google Ads placeholder).
-- **Featured 2-up** — 2 large image cards from global front page. Hidden when a specific sport is active.
-- **Sports Reel** — horizontal scrolling pill chips for All + 26 sports. Each chip has a chevron that toggles a dropdown of variants. Click chip → sport page. Click variant → sport page with variant chip + keyword filter.
-- **GTWS panel** — renders only when Trail is active. 2026 calendar (10 races scraped from goldentrailseries.com) + 3 athletes + YouTube live CTA + inline rectangle ad.
-- **Main news section** — heading "Top Sports News around the World" (or "{Sport} News around the World" on sport pages). 3 distinct columns separated by vertical dividers, each with its own kicker header (Headlines / More from the wire / Also worth a read). Pure headlines, no inline thumbnails. 300×250 medium-rectangle ads after group 1 and 3 in each column.
+- **Live ticker** — visible only on home/All. Hidden on sport sub-pages.
+- **"Top Sports News from around the Globe"** section — visible only on home/All. Title pinned top-left, 3 distinct columns separated by vertical dividers with kicker headers ("The Front Page" / "What's Buzzing" / "Beyond the Big Five"). Pure headlines, no thumbnails. Sourced from the global front-page (unaffected by tab selection).
+- **Top leaderboard ad** 728×90 (Google Ads placeholder) — visible only on home/All.
+- **Sports NAV tabs** — horizontal scrolling tab bar (NOT pill chips). Underline-style: active tab shows a signal-red 3px bottom border. Each tab has a chevron that toggles a variant dropdown. Click tab → sport page. Click variant → sport page with variant chip + keyword filter combined with the sport's category.
+- **GTWS panel** — renders only when Trail is active. 2026 calendar + 3 athletes + YouTube live CTA + inline rectangle ad.
+- **Main news section** — heading "Top Sports News around the World" on home or "{Sport} News around the World" on sport pages. 3 distinct columns with vertical dividers + kicker headers (Headlines / More from the wire / Also worth a read). Pure headlines, 300×250 ads after group 1 and 3 in each column.
 - **Bottom billboard ad** 970×250 (Microsoft Advertising placeholder).
-- **AdPartner view** — toggled from footer. Hero "Become an AdPartner.", 3 pillar cards, contact `WSD·AdPartner@worldsportdaily.com`.
+- **AdPartner view** — toggled from footer.
+
+## Page behavior
+- **Home (All sport)**: Masthead → Ticker → Top Globe section → Leaderboard ad → Sports NAV → Main stream → Billboard → Footer.
+- **Sport sub-page (anything other than All)**: Masthead → Sports NAV → (GTWS panel if Trail) → Main stream → Billboard → Footer. Ticker, Top Globe section, and Leaderboard ad are removed; NAV + stream float up to fill the space.
 
 ## Sports catalog (26 sports + All)
 With backend mapping & dropdown variants:

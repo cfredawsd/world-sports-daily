@@ -171,20 +171,6 @@ function LiveTicker({ scores }) {
   );
 }
 
-function BreakingStrip({ articles, onOpen }) {
-  const items = articles.slice(0, 10);
-  if (!items.length) return null;
-  return (
-    <div className="d-breaking" data-testid="breaking-strip">
-      {items.map((a, i) => (
-        <a key={a.id} href={a.url} target="_blank" rel="noopener noreferrer"
-           className={i % 4 === 0 ? "hot" : ""}
-           onClick={(e) => { e.stopPropagation(); onOpen(a); }}>{a.headline}</a>
-      ))}
-    </div>
-  );
-}
-
 /* ─── TOP GLOBE SECTION — 3 distinct columns of pure headlines ─────────── */
 function TopGlobeSection({ articles, onOpen }) {
   if (!articles || articles.length === 0) return null;
@@ -213,21 +199,9 @@ function TopGlobeSection({ articles, onOpen }) {
 }
 
 function FeaturedTwoUp({ articles, onOpen }) {
-  const feats = articles.slice(0, 2);
-  if (feats.length < 2) return null;
-  return (
-    <div className="d-featured" data-testid="featured-2up">
-      {feats.map((a) => (
-        <article key={a.id} className="d-feat" onClick={() => onOpen(a)} data-testid={`featured-${a.id}`}>
-          <div className="d-feat-img" style={{ backgroundImage: `url('${a.image}')` }} />
-          <div className="d-feat-headline">
-            <a href={a.url} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); onOpen(a); }}>{a.headline}</a>
-          </div>
-          <div className="d-feat-meta">{a.source} · {timeAgo(a.published_at)}</div>
-        </article>
-      ))}
-    </div>
-  );
+  // Removed from layout in iter 4; kept as a hook for a future "Featured 2-up" reintroduction.
+  if (!articles || articles.length < 2) return null;
+  return null;
 }
 
 /* ─── SPORTS REEL ──────────────────────────────────────────────────────── */
@@ -391,8 +365,11 @@ function App() {
     try {
       const params = { limit: 60 };
       if (sport.cat) params.category = sport.cat;
-      if (sport.q) params.q = sport.q;
+      // Variant takes priority when present; otherwise use the sport's keyword.
+      // When sport.cat AND a variant are set (e.g. Cricket + T20), we keep the
+      // category filter so we don't leak unrelated headlines into the feed.
       if (variant) params.q = variant;
+      else if (sport.q) params.q = sport.q;
       const r = await axios.get(`${API}/news`, { params });
       setArticles(r.data || []);
     } catch { setArticles([]); }
@@ -424,8 +401,8 @@ function App() {
     return cols;
   }, [articles]);
 
-  const breaking = useMemo(() => frontPage.slice(0, 10), [frontPage]);
-  const featured = useMemo(() => frontPage.slice(0, 2), [frontPage]);
+  const breaking = useMemo(() => frontPage.slice(0, 10), [frontPage]); // eslint-disable-line no-unused-vars
+  const featured = useMemo(() => frontPage.slice(0, 2), [frontPage]); // eslint-disable-line no-unused-vars
 
   const pageTitle = activeSport === "all"
     ? "Top Sports News around the World"
