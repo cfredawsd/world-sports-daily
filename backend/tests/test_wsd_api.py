@@ -1,10 +1,19 @@
 """Backend tests for World Sports Daily API."""
 import os
+from pathlib import Path
+
+# Load REACT_APP_BACKEND_URL from frontend/.env so tests run via pytest CLI too.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parents[2] / "frontend" / ".env")
+except Exception:
+    pass
+
 import time
 import pytest
 import requests
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://prototype-launch-2.preview.emergentagent.com").rstrip("/")
+BASE_URL = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
 API = f"{BASE_URL}/api"
 
 CATEGORIES = ["football", "basketball", "soccer", "running", "trail", "motorsports", "esports", "niche"]
@@ -121,3 +130,60 @@ def test_categories(session):
     assert data["categories"] == CATEGORIES
     assert isinstance(data["counts"], dict)
     assert len(data["counts"]) == 8
+
+
+# --- New tests for keyword `q` filter and limit clamping --------------------
+
+def test_news_q_keyword_match(session):
+    """q=tennis returns headlines containing 'tennis' (case-insensitive)."""
+    r = session.get(f"{API}/news", params={"q": "tennis", "limit": 100}, timeout=30)
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert isinstance(data, list)
+    # All returned headlines should contain the substring (case-insensitive)
+    for a in data:
+        assert "tennis" in a["headline"].lower(), f"non-matching headline: {a['headline']}"
+
+
+def test_news_q_case_insensitive(session):
+    """Uppercase q still matches lowercase headlines."""
+    r_lo = session.get(f"{API}/news", params={"q": "nfl"}, timeout=30)
+    r_up = session.get(f"{API}/news", params={"q": "NFL"}, timeout=30)
+    assert r_lo.status_code == 200 and r_up.status_code == 200
+    # Same count regardless of case
+    assert len(r_lo.json()) == len(r_up.json())
+
+
+def test_news_q_no_match_empty(session):
+    """q with no headline matches returns [] (not error)."""
+    r = session.get(f"{API}/news", params={"q": "zzzunlikelykeyword12345"}, timeout=30)
+    assert r.status_code == 200
+    assert r.json() == []
+
+
+def test_news_q_regex_special_chars_escaped(session):
+    """Regex metacharacters in q must be escaped (no 500)."""
+    # `.*` would otherwise match everything; with escaping it should match
+    # nothing (no headline contains the literal substring '.*').
+    r = session.get(f"{API}/news", params={"q": ".*"}, timeout=30)
+    assert r.status_code == 200, r.text
+    assert r.json() == []
+
+
+def test_news_limit_clamped_to_200(session):
+    """Asking for limit=99999 should return at most 200 articles."""
+    r = session.get(f"{API}/news", params={"limit": 99999}, timeout=30)
+    assert r.status_code == 200
+    data = r.json()
+    assert isinstance(data, list)
+    assert len(data) <= 200, f"limit not clamped, got {len(data)}"
+
+
+def test_news_category_and_q_combined(session):
+    """Combining category + q narrows results to both filters."""
+    r = session.get(f"{API}/news", params={"category": "soccer", "q": "the", "limit": 50}, timeout=30)
+    assert r.status_code == 200
+    for a in r.json():
+        assert a["category"] == "soccer"
+        assert "the" in a["headline"].lower()
+

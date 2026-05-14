@@ -230,13 +230,16 @@ async def root():
 
 
 @api_router.get("/news", response_model=List[Article])
-async def get_news(category: Optional[str] = None, limit: int = 25):
+async def get_news(category: Optional[str] = None, q: Optional[str] = None, limit: int = 25):
     query: dict = {}
     if category and category != "all":
         if category not in CATEGORIES:
             raise HTTPException(400, "Unknown category")
         query["category"] = category
-    docs = await db.articles.find(query, {"_id": 0}).sort("published_at", -1).limit(limit).to_list(limit)
+    if q:
+        # Case-insensitive substring match on headline.
+        query["headline"] = {"$regex": re.escape(q), "$options": "i"}
+    docs = await db.articles.find(query, {"_id": 0}).sort("published_at", -1).limit(min(limit, 200)).to_list(limit)
     ids = [d["id"] for d in docs]
     clicks = await _clicks_24h_map(ids)
     for d in docs:

@@ -877,3 +877,211 @@ a {
     font-weight: 700;
     transform: translateY(-1px);
 }
+
+/* ─── SPORTS REEL ──────────────────────────────────────────────────────── */
+.reel-wrap {
+    position: relative;
+    margin: 14px 0 0;
+    border-bottom: 1px solid var(--ink);
+}
+.reel {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 8px 36px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink) transparent;
+}
+.reel::-webkit-scrollbar { height: 6px; }
+.reel::-webkit-scrollbar-thumb { background: var(--ink); border-radius: 3px; }
+.reel-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 999px;
+    padding: 4px 4px 4px 14px;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    cursor: pointer;
+}
+.reel-item:hover { background: var(--paper); border-color: var(--ink); transform: translateY(-1px); }
+.reel-item.active {
+    background: var(--ink);
+    border-color: var(--ink);
+}
+.reel-item.active .reel-btn,
+.reel-item.active .reel-caret { color: var(--paper); }
+.reel-btn {
+    background: none;
+    border: none;
+    padding: 6px 6px 6px 0;
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    cursor: pointer;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.reel-caret {
+    background: rgba(0,0,0,0.08);
+    border: none;
+    color: var(--ink);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    margin-left: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.2s ease;
+}
+.reel-caret:hover { background: rgba(0,0,0,0.18); }
+.reel-caret.open { transform: rotate(180deg); }
+.reel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-family: serif;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+    color: var(--ink);
+}
+.reel-left { left: -2px; }
+.reel-right { right: -2px; }
+.reel-arrow:hover { background: var(--ink); color: var(--paper); }
+.reel-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    background: #fff;
+    border: 1px solid var(--ink);
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.08);
+    min-width: 200px;
+    padding: 6px;
+}
+.reel-menu-head {
+    font-family: "DM Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--signal);
+    text-transform: uppercase;
+    padding: 6px 8px 4px;
+    border-bottom: 1px dashed rgba(0,0,0,0.15);
+    margin-bottom: 4px;
+}
+.reel-menu-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 6px 8px;
+    font-family: "Newsreader", serif;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 2px;
+}
+.reel-menu-item:hover { background: var(--paper); color: var(--signal); }
+
+/* ─── 3-DISTINCT-COLUMN HEADLINES (no thumbnails) ──────────────────────── */
+.h-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    margin-top: 4px;
+    border-top: 1px solid var(--ink);
+}
+@media (max-width: 980px) { .h-layout { grid-template-columns: 1fr 1fr; } .h-column { border-right: none !important; } }
+@media (max-width: 680px) { .h-layout { grid-template-columns: 1fr; } }
+.h-column {
+    padding: 14px 18px 18px;
+    border-right: 1px solid rgba(0,0,0,0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.h-column:last-child { border-right: none; }
+.h-colhead {
+    font-family: "DM Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--signal);
+    text-transform: uppercase;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 6px;
+}
+.h-group {
+    border-bottom: 1px dashed rgba(0,0,0,0.18);
+    padding-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+.h-link {
+    padding: 4px 0;
+    cursor: pointer;
+    transition: background 0.12s ease;
+}
+.h-link:hover { background: rgba(255,255,255,0.6); }
+.h-link a {
+    font-family: "Newsreader", serif;
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--ink);
+    display: block;
+}
+.h-link a:hover { color: var(--signal); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+.h-link.emphasis a { color: var(--signal); }
+.h-source {
+    font-family: "DM Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 3px;
+}
+
+/* Stream head right-side variant chip */
+.d-streamhead-right { display: flex; align-items: center; gap: 12px; }
+.variant-chip {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4px 4px 4px 10px;
+    border-radius: 999px;
+    font-family: "DM Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.variant-chip button {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: var(--paper);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 11px;
+    line-height: 1;
+}
+.variant-chip button:hover { background: var(--signal); }

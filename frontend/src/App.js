@@ -1,23 +1,69 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import "@/App.css";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const TABS = [
-  { id: "all", label: "All" },
-  { id: "football", label: "Football" },
-  { id: "basketball", label: "Basketball", newBadge: true },
-  { id: "soccer", label: "Soccer" },
-  { id: "running", label: "Running" },
-  { id: "trail", label: "Trail" },
-  { id: "motorsports", label: "Motorsports" },
-  { id: "esports", label: "Esports" },
-  { id: "niche", label: "Niche Rising" },
+/* Sports catalog — backend `cat` is one of our 8 ingested categories;
+   `q` is a keyword filter applied when the category doesn't have a dedicated
+   feed yet (BBC Sport / Guardian general feeds carry the headlines). */
+const SPORTS = [
+  { id: "all", label: "All", cat: null, q: null, variants: [] },
+  { id: "soccer", label: "Soccer", cat: "soccer", q: null,
+    variants: ["Outdoor 11-a-side", "Futsal", "Beach Soccer", "Indoor", "Women's", "Youth"] },
+  { id: "cricket", label: "Cricket", cat: null, q: "cricket",
+    variants: ["Test", "One Day", "T20", "The Hundred", "Women's", "Beach Cricket"] },
+  { id: "basketball", label: "Basketball", cat: "basketball", q: null, newBadge: true,
+    variants: ["5v5", "3x3", "Streetball", "Wheelchair", "Women's", "Youth"] },
+  { id: "hockey", label: "Hockey", cat: null, q: "hockey",
+    variants: ["Field Hockey", "Ice Hockey", "Roller Hockey", "Street Hockey", "Indoor"] },
+  { id: "tennis", label: "Tennis", cat: null, q: "tennis",
+    variants: ["Hard Court", "Clay", "Grass", "Doubles", "Wheelchair", "Paddle Tennis"] },
+  { id: "volleyball", label: "Volleyball", cat: null, q: "volleyball",
+    variants: ["Indoor 6v6", "Beach Volleyball", "Sitting Volleyball", "Snow Volleyball"] },
+  { id: "tabletennis", label: "Table Tennis", cat: null, q: "table tennis",
+    variants: ["Singles", "Doubles", "Team", "Para Table Tennis"] },
+  { id: "baseball", label: "Baseball", cat: null, q: "baseball",
+    variants: ["MLB-style", "Softball", "Baseball5", "Youth", "Women's"] },
+  { id: "rugby", label: "Rugby", cat: null, q: "rugby",
+    variants: ["Rugby Union", "Rugby League", "Rugby Sevens", "Touch Rugby", "Wheelchair"] },
+  { id: "golf", label: "Golf", cat: null, q: "golf",
+    variants: ["Stroke Play", "Match Play", "Scramble", "Topgolf", "Mini Golf"] },
+  { id: "football", label: "American Football", cat: "football", q: null,
+    variants: ["NFL", "College", "Flag Football", "Arena", "Women's"] },
+  { id: "badminton", label: "Badminton", cat: null, q: "badminton",
+    variants: ["Singles", "Doubles", "Mixed Doubles", "Para Badminton"] },
+  { id: "boxing", label: "Boxing", cat: null, q: "boxing",
+    variants: ["Professional", "Amateur", "Olympic", "Kickboxing", "Muay Thai"] },
+  { id: "running", label: "Running", cat: "running", q: null,
+    variants: ["Trail", "Road", "Mountain", "Track & Field", "Ultra", "Triathlon", "Cross Country", "Marathon"] },
+  { id: "trail", label: "Trail", cat: "trail", q: null,
+    variants: ["GTWS", "UTMB", "Ultra 50K+", "Vertical K"] },
+  { id: "swimming", label: "Swimming", cat: null, q: "swim",
+    variants: ["Pool", "Open Water", "Synchronized", "Diving", "Water Polo"] },
+  { id: "cycling", label: "Cycling", cat: null, q: "cycling",
+    variants: ["Road", "Mountain Bike", "Track", "BMX", "Cyclocross", "Gravel", "E-Bike"] },
+  { id: "motorsports", label: "Motor Sports", cat: "motorsports", q: null,
+    variants: ["Formula 1", "MotoGP", "NASCAR", "Rally", "IndyCar", "Drag Racing"] },
+  { id: "wrestling", label: "Wrestling", cat: null, q: "wrestling",
+    variants: ["Freestyle", "Greco-Roman", "Folkstyle", "Pro Wrestling", "Beach Wrestling"] },
+  { id: "mma", label: "MMA", cat: null, q: "mma|ufc",
+    variants: ["UFC", "ONE Championship", "Bellator", "Amateur", "Women's"] },
+  { id: "esports", label: "Esports", cat: "esports", q: null,
+    variants: ["League of Legends", "Valorant", "CS2", "Dota 2", "Fortnite", "PUBG", "Mobile Legends"] },
+  { id: "handball", label: "Handball", cat: null, q: "handball",
+    variants: ["Team Handball", "Beach Handball", "Para Handball"] },
+  { id: "gymnastics", label: "Gymnastics", cat: null, q: "gymnastic",
+    variants: ["Artistic", "Rhythmic", "Trampoline", "Acrobatic", "Power Tumbling"] },
+  { id: "skiing", label: "Skiing / Snowboarding", cat: null, q: "ski|snowboard",
+    variants: ["Alpine Skiing", "Freestyle", "Cross-Country", "Snowboarding", "Biathlon"] },
+  { id: "surfing", label: "Surfing", cat: null, q: "surf",
+    variants: ["Shortboard", "Longboard", "Big Wave", "Stand-Up Paddle", "Bodyboarding"] },
+  { id: "martial", label: "Martial Arts", cat: null, q: "karate|judo|taekwondo|jiu.?jitsu|kung fu|aikido",
+    variants: ["Karate", "Taekwondo", "Judo", "Jiu-Jitsu", "Kung Fu", "Aikido", "Kickboxing"] },
 ];
 
-// Scraped from goldentrailseries.com/calendar — 2026 season trial data.
 const GTWS_RACES = [
   { date: "Mar 08", name: "Warburton Trail Festival", country: "Australia", tier: "National" },
   { date: "Mar 22", name: "Salomon EcoTrail Paris", country: "France", tier: "National" },
@@ -30,7 +76,6 @@ const GTWS_RACES = [
   { date: "Sep 27", name: "Jinshanling Great Wall", country: "China", tier: "World Series" },
   { date: "Oct 24", name: "Muju Trail — Grand Finale", country: "South Korea", tier: "Finale" },
 ];
-
 const GTWS_ATHLETES = [
   { name: "Elhousine Elazzaoui", country: "🇲🇦 Morocco", note: "Reigning men's series champion · four wins last season" },
   { name: "Sophia Laukli", country: "🇺🇸 USA", note: "World Cup skier turned trail dominator" },
@@ -46,9 +91,7 @@ const timeAgo = (iso) => {
   return `${Math.round(d / 86400)}d ago`;
 };
 
-/* ─── AD SLOTS ─────────────────────────────────────────────────────────────
-   Sized to standard IAB units so we can drop in Google AdSense / Microsoft
-   Advertising tags later without re-flowing the layout. */
+/* ─── AD SLOTS ─────────────────────────────────────────────────────────── */
 function AdSlot({ size = "rectangle", network = "google" }) {
   const sizes = {
     leaderboard: { w: 728, h: 90, label: "728 × 90 Leaderboard" },
@@ -59,11 +102,7 @@ function AdSlot({ size = "rectangle", network = "google" }) {
   const s = sizes[size] || sizes.rectangle;
   const netLabel = network === "microsoft" ? "Microsoft Advertising" : "Google Ads";
   return (
-    <div
-      className={`adslot adslot-${size}`}
-      style={{ maxWidth: s.w, aspectRatio: `${s.w} / ${s.h}` }}
-      data-testid={`adslot-${size}`}
-    >
+    <div className={`adslot adslot-${size}`} style={{ maxWidth: s.w, aspectRatio: `${s.w} / ${s.h}` }} data-testid={`adslot-${size}`}>
       <div className="adslot-inner">
         <div className="adslot-label">Advertisement · {netLabel}</div>
         <div className="adslot-size">{s.label}</div>
@@ -72,21 +111,14 @@ function AdSlot({ size = "rectangle", network = "google" }) {
   );
 }
 
-/* ─── DENSE STORY LINK (Liberty-Daily style) ───────────────────────────── */
-function StoryLink({ article, withThumb, emphasis, onClick }) {
+/* ─── DENSE HEADLINE LINK (no thumbnail) ───────────────────────────────── */
+function HeadlineLink({ article, emphasis, onClick }) {
   return (
     <div
-      className={`d-link${emphasis ? " emphasis" : ""}`}
+      className={`h-link${emphasis ? " emphasis" : ""}`}
       data-testid={`story-link-${article.id}`}
       onClick={() => onClick(article)}
     >
-      {withThumb && (
-        <div
-          className="d-thumb"
-          style={{ backgroundImage: `url('${article.image}')` }}
-          aria-hidden="true"
-        />
-      )}
       <a
         href={article.url}
         target="_blank"
@@ -95,30 +127,24 @@ function StoryLink({ article, withThumb, emphasis, onClick }) {
       >
         {article.headline}
       </a>
-      <div className="d-source">
-        {article.source}{article.clicks_24h > 0 && ` · ${article.clicks_24h} reads`}
+      <div className="h-source">
+        {article.source}{article.clicks_24h > 0 && ` · ${article.clicks_24h} reads`} · {timeAgo(article.published_at)}
       </div>
     </div>
   );
 }
 
-function ColumnGroup({ articles, columnIndex, onOpen }) {
-  // Split this column's articles into groups of 5 with ads between groups.
+function NewsColumn({ articles, columnIndex, onOpen, header }) {
   const groups = [];
   for (let i = 0; i < articles.length; i += 5) groups.push(articles.slice(i, i + 5));
   return (
-    <div className={`d-column d-column-${columnIndex + 1}`} data-testid={`column-${columnIndex + 1}`}>
+    <div className={`h-column h-column-${columnIndex + 1}`} data-testid={`column-${columnIndex + 1}`}>
+      <div className="h-colhead">{header}</div>
       {groups.map((grp, gi) => (
         <div key={gi}>
-          <div className="d-group">
-            {grp.map((a, idx) => (
-              <StoryLink
-                key={a.id}
-                article={a}
-                withThumb={idx === 2}            // one thumb per group for visual rhythm
-                emphasis={a.clicks_24h >= 3}      // red emphasis when "hot"
-                onClick={onOpen}
-              />
+          <div className="h-group">
+            {grp.map((a) => (
+              <HeadlineLink key={a.id} article={a} emphasis={a.clicks_24h >= 3} onClick={onOpen} />
             ))}
           </div>
           {gi === 0 && <AdSlot size="rectangle" network={columnIndex === 1 ? "microsoft" : "google"} />}
@@ -145,23 +171,15 @@ function LiveTicker({ scores }) {
   );
 }
 
-/* ─── TOP BREAKING STRIP & FEATURED 2-UP ───────────────────────────────── */
 function BreakingStrip({ articles, onOpen }) {
   const items = articles.slice(0, 10);
   if (!items.length) return null;
   return (
     <div className="d-breaking" data-testid="breaking-strip">
       {items.map((a, i) => (
-        <a
-          key={a.id}
-          href={a.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={i % 4 === 0 ? "hot" : ""}
-          onClick={(e) => { e.stopPropagation(); onOpen(a); }}
-        >
-          {a.headline}
-        </a>
+        <a key={a.id} href={a.url} target="_blank" rel="noopener noreferrer"
+           className={i % 4 === 0 ? "hot" : ""}
+           onClick={(e) => { e.stopPropagation(); onOpen(a); }}>{a.headline}</a>
       ))}
     </div>
   );
@@ -173,22 +191,10 @@ function FeaturedTwoUp({ articles, onOpen }) {
   return (
     <div className="d-featured" data-testid="featured-2up">
       {feats.map((a) => (
-        <article
-          key={a.id}
-          className="d-feat"
-          onClick={() => onOpen(a)}
-          data-testid={`featured-${a.id}`}
-        >
+        <article key={a.id} className="d-feat" onClick={() => onOpen(a)} data-testid={`featured-${a.id}`}>
           <div className="d-feat-img" style={{ backgroundImage: `url('${a.image}')` }} />
           <div className="d-feat-headline">
-            <a
-              href={a.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => { e.stopPropagation(); onOpen(a); }}
-            >
-              {a.headline}
-            </a>
+            <a href={a.url} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); onOpen(a); }}>{a.headline}</a>
           </div>
           <div className="d-feat-meta">{a.source} · {timeAgo(a.published_at)}</div>
         </article>
@@ -197,7 +203,63 @@ function FeaturedTwoUp({ articles, onOpen }) {
   );
 }
 
-/* ─── GTWS POC PANEL (Trail tab) ───────────────────────────────────────── */
+/* ─── SPORTS REEL ──────────────────────────────────────────────────────── */
+function SportsReel({ activeSport, onPickSport, onPickVariant }) {
+  const [openId, setOpenId] = useState(null);
+  const reelRef = useRef(null);
+
+  const scroll = (dir) => {
+    if (reelRef.current) reelRef.current.scrollBy({ left: dir * 360, behavior: "smooth" });
+  };
+
+  return (
+    <div className="reel-wrap" data-testid="sports-reel">
+      <button className="reel-arrow reel-left" onClick={() => scroll(-1)} aria-label="Scroll left">‹</button>
+      <div className="reel" ref={reelRef}>
+        {SPORTS.map((s) => {
+          const isActive = activeSport === s.id;
+          const isOpen = openId === s.id;
+          return (
+            <div key={s.id} className={`reel-item${isActive ? " active" : ""}`} data-testid={`reel-${s.id}`}>
+              <button
+                className="reel-btn"
+                onClick={() => { onPickSport(s.id); setOpenId(null); }}
+                data-testid={`reel-btn-${s.id}`}
+              >
+                {s.label}
+                {s.newBadge && <span className="new-badge">NEW</span>}
+              </button>
+              {s.variants.length > 0 && (
+                <button
+                  className={`reel-caret${isOpen ? " open" : ""}`}
+                  onClick={(e) => { e.stopPropagation(); setOpenId(isOpen ? null : s.id); }}
+                  aria-label={`Show ${s.label} variants`}
+                  data-testid={`reel-caret-${s.id}`}
+                >▾</button>
+              )}
+              {isOpen && (
+                <div className="reel-menu" data-testid={`reel-menu-${s.id}`}>
+                  <div className="reel-menu-head">{s.label}</div>
+                  {s.variants.map((v) => (
+                    <button
+                      key={v}
+                      className="reel-menu-item"
+                      onClick={() => { onPickVariant(s.id, v); setOpenId(null); }}
+                      data-testid={`reel-variant-${s.id}-${v.replace(/\W+/g, "-").toLowerCase()}`}
+                    >{v}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <button className="reel-arrow reel-right" onClick={() => scroll(1)} aria-label="Scroll right">›</button>
+    </div>
+  );
+}
+
+/* ─── GTWS POC PANEL (Trail) ───────────────────────────────────────────── */
 function GTWSPanel() {
   return (
     <section className="gtws-panel" data-testid="gtws-panel">
@@ -205,20 +267,16 @@ function GTWSPanel() {
         <div>
           <div className="gtws-pretitle">Featured event series · WSD AdPartner POC</div>
           <h2 className="gtws-title">Golden Trail World Series 2026</h2>
-          <p className="gtws-sub">
-            Trail running's most cinematic circuit — mountain stages, global field, live on YouTube. WSD is amplifying every stop.
-          </p>
+          <p className="gtws-sub">Trail running's most cinematic circuit — mountain stages, global field, live on YouTube. WSD is amplifying every stop.</p>
         </div>
-        <a className="gtws-cta" href="https://www.youtube.com/@GoldenTrailSeries" target="_blank" rel="noopener noreferrer" data-testid="gtws-watch-btn">
-          Watch live on YouTube ↗
-        </a>
+        <a className="gtws-cta" href="https://www.youtube.com/@GoldenTrailSeries" target="_blank" rel="noopener noreferrer" data-testid="gtws-watch-btn">Watch live on YouTube ↗</a>
       </div>
       <div className="gtws-grid">
         <div className="gtws-col">
           <h3>2026 Race Calendar</h3>
           <ul className="gtws-races">
             {GTWS_RACES.map((r) => (
-              <li key={r.name + r.date} data-testid={`gtws-race-${r.name.replace(/\W+/g, "-").toLowerCase()}`}>
+              <li key={r.name + r.date}>
                 <div className="race-date">{r.date}</div>
                 <div className="race-body">
                   <div className="race-name">{r.name}</div>
@@ -239,9 +297,7 @@ function GTWSPanel() {
               </li>
             ))}
           </ul>
-          <div style={{ marginTop: 16 }}>
-            <AdSlot size="rectangle" network="google" />
-          </div>
+          <div style={{ marginTop: 16 }}><AdSlot size="rectangle" network="google" /></div>
         </div>
       </div>
     </section>
@@ -256,45 +312,28 @@ function AdPartnerView({ onBack }) {
       <header className="partners-hero">
         <div className="kicker">For publishers, leagues, sponsors & event organisers</div>
         <h1>Become an AdPartner.</h1>
-        <p>
-          WSD is the menu, not the kitchen. We curate global sports headlines and send readers straight to your page,
-          full publication, no rewrites, no reframes. Three reasons to plug in.
-        </p>
+        <p>WSD is the menu, not the kitchen. We curate global sports headlines and send readers straight to your page, full publication, no rewrites, no reframes. Three reasons to plug in.</p>
       </header>
       <div className="pillars">
         <article className="pillar" data-testid="pillar-traffic">
           <div className="pillar-num">01</div>
           <h3>Your ad revenue stays with you</h3>
-          <p>
-            Every WSD click opens your article on your domain in a new tab, presented exactly as you published it.
-            We never reframe, never rehost, never paywall-bypass. Just a steady, qualified pipe of sports-hungry readers
-            into your inventory.
-          </p>
+          <p>Every WSD click opens your article on your domain in a new tab, presented exactly as you published it. We never reframe, never rehost, never paywall-bypass.</p>
         </article>
         <article className="pillar" data-testid="pillar-promote">
           <div className="pillar-num">02</div>
           <h3>Programmatic promotion of your beat</h3>
-          <p>
-            Want your trail-running coverage, local football desk or a specific exclusive boosted? Our slotting engine
-            lets AdPartners promote articles or whole publications by sport, region, event, or keyword.
-          </p>
+          <p>Want your trail-running coverage, local football desk or a specific exclusive boosted? Our slotting engine lets AdPartners promote articles or whole publications by sport, region, event or keyword.</p>
         </article>
         <article className="pillar" data-testid="pillar-paas">
           <div className="pillar-num">03</div>
           <h3>Event-driven PaaS (V2 — coming)</h3>
-          <p>
-            For niche sports & event organisers: pre-event banners, live-stream embeds during competition,
-            post-event analytics, exclusive podcast and athlete content. We turn underviewed events into measurable
-            economic engines.
-          </p>
+          <p>For niche sports & event organisers: pre-event banners, live-stream embeds during competition, post-event analytics, exclusive podcast and athlete content.</p>
         </article>
       </div>
       <section className="partners-cta">
         <h3>Bring your sport to the front page.</h3>
-        <p>
-          Email <a href="mailto:WSD.AdPartner@worldsportdaily.com" className="adp-email"><strong>WSD</strong><span className="adp-dot">·</span><strong>AdPartner</strong>@worldsportdaily.com</a> with your
-          publication, RSS feed, or event series — we'll be in touch within 48 hours.
-        </p>
+        <p>Email <a href="mailto:WSD.AdPartner@worldsportdaily.com" className="adp-email"><strong>WSD</strong><span className="adp-dot">·</span><strong>AdPartner</strong>@worldsportdaily.com</a> with your publication, RSS feed, or event series — we'll be in touch within 48 hours.</p>
       </section>
     </div>
   );
@@ -302,13 +341,16 @@ function AdPartnerView({ onBack }) {
 
 /* ─── APP ──────────────────────────────────────────────────────────────── */
 function App() {
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeSport, setActiveSport] = useState("all");
+  const [variant, setVariant] = useState(null);
   const [view, setView] = useState("home");
   const [articles, setArticles] = useState([]);
-  const [frontPage, setFrontPage] = useState([]);  // always-global, drives breaking + featured
+  const [frontPage, setFrontPage] = useState([]);
   const [scores, setScores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  const sport = useMemo(() => SPORTS.find((s) => s.id === activeSport) || SPORTS[0], [activeSport]);
 
   const loadFrontPage = useCallback(async () => {
     try {
@@ -317,21 +359,24 @@ function App() {
     } catch { /* noop */ }
   }, []);
 
-  const loadFeed = useCallback(async (tab) => {
+  const loadFeed = useCallback(async () => {
     setLoading(true);
     try {
-      const params = tab === "all" ? { limit: 60 } : { category: tab, limit: 60 };
+      const params = { limit: 60 };
+      if (sport.cat) params.category = sport.cat;
+      if (sport.q) params.q = sport.q;
+      if (variant) params.q = variant;
       const r = await axios.get(`${API}/news`, { params });
       setArticles(r.data || []);
     } catch { setArticles([]); }
     finally { setLoading(false); }
-  }, []);
+  }, [sport, variant]);
 
   const loadScores = useCallback(async () => {
     try { const r = await axios.get(`${API}/scores/live`); setScores(r.data || []); } catch { /* noop */ }
   }, []);
 
-  useEffect(() => { loadFeed(activeTab); }, [activeTab, loadFeed]);
+  useEffect(() => { loadFeed(); }, [loadFeed]);
   useEffect(() => { loadFrontPage(); }, [loadFrontPage]);
   useEffect(() => { loadScores(); const id = setInterval(loadScores, 60_000); return () => clearInterval(id); }, [loadScores]);
 
@@ -339,22 +384,25 @@ function App() {
   const openArticle = (a) => { registerClick(a); window.open(a.url, "_blank", "noopener,noreferrer"); };
   const refresh = async () => {
     setRefreshing(true);
-    try {
-      await axios.post(`${API}/news/refresh`);
-      await Promise.all([loadFeed(activeTab), loadFrontPage()]);
-    } finally { setRefreshing(false); }
+    try { await axios.post(`${API}/news/refresh`); await Promise.all([loadFeed(), loadFrontPage()]); }
+    finally { setRefreshing(false); }
   };
 
-  /* Split tab-filtered articles across 3 columns. */
+  const pickSport = (id) => { setActiveSport(id); setVariant(null); setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const pickVariant = (sportId, v) => { setActiveSport(sportId); setVariant(v); setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+
   const columns = useMemo(() => {
     const cols = [[], [], []];
     articles.forEach((a, i) => cols[i % 3].push(a));
     return cols;
   }, [articles]);
 
-  /* Breaking + featured always come from the global front page, independent of tab. */
   const breaking = useMemo(() => frontPage.slice(0, 10), [frontPage]);
   const featured = useMemo(() => frontPage.slice(0, 2), [frontPage]);
+
+  const pageTitle = activeSport === "all"
+    ? "Top Sports News around the World"
+    : `${sport.label} News around the World`;
 
   return (
     <div className="App">
@@ -363,7 +411,7 @@ function App() {
           <div className="edition" data-testid="edition">
             Edition · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · Issue 001
           </div>
-          <div className="masthead-lockup" onClick={() => setView("home")} style={{ cursor: "pointer" }}>
+          <div className="masthead-lockup" onClick={() => { setView("home"); pickSport("all"); }} style={{ cursor: "pointer" }}>
             <img src="/assets/wsd-globe.png" alt="" aria-hidden="true" className="masthead-globe" data-testid="masthead-globe" />
             <img src="/assets/wsd-wordmark.png" alt="World Sports Daily" className="masthead-wordmark" data-testid="masthead-wordmark" />
           </div>
@@ -377,43 +425,44 @@ function App() {
         ) : (
           <>
             <LiveTicker scores={scores} />
-
             {!loading && <BreakingStrip articles={breaking} onOpen={openArticle} />}
-
             <div className="d-topbanner-wrap"><AdSlot size="leaderboard" network="google" /></div>
+            {!loading && activeSport === "all" && <FeaturedTwoUp articles={featured} onOpen={openArticle} />}
 
-            {!loading && <FeaturedTwoUp articles={featured} onOpen={openArticle} />}
+            <SportsReel activeSport={activeSport} onPickSport={pickSport} onPickVariant={pickVariant} />
 
-            <nav className="tabs" data-testid="tabs-nav">
-              {TABS.map((t) => (
-                <button key={t.id} className={`tab-btn${activeTab === t.id ? " active" : ""}`} onClick={() => setActiveTab(t.id)} data-testid={`tab-${t.id}`}>
-                  {t.label}{t.newBadge && <span className="new-badge">NEW</span>}
-                </button>
-              ))}
-            </nav>
+            {activeSport === "trail" && <GTWSPanel />}
 
-            {activeTab === "trail" && <GTWSPanel />}
-
-            <section className="d-streamhead">
-              <h2>{activeTab === "all" ? "Live Stream" : `${TABS.find((t) => t.id === activeTab)?.label} Stream`}</h2>
-              <span className="d-streamhead-accent">Updated every 20 min · click any headline to open the source page</span>
+            <section className="d-streamhead" data-testid="streamhead">
+              <h2>{pageTitle}</h2>
+              <div className="d-streamhead-right">
+                {variant && (
+                  <span className="variant-chip" data-testid="variant-chip">
+                    {variant}
+                    <button onClick={() => setVariant(null)} aria-label="Clear variant" data-testid="variant-clear">✕</button>
+                  </span>
+                )}
+                <span className="d-streamhead-accent">Updated every 20 min · open in source</span>
+              </div>
             </section>
 
             {loading ? (
-              <div className="d-layout">
+              <div className="h-layout">
                 {[0, 1, 2].map((c) => (
-                  <div key={c} className="d-column">
-                    {[...Array(8)].map((_, i) => <div key={i} className="d-skel" />)}
+                  <div key={c} className="h-column">
+                    {[...Array(10)].map((_, i) => <div key={i} className="d-skel" />)}
                   </div>
                 ))}
               </div>
             ) : articles.length === 0 ? (
-              <div className="empty">No stories yet — try Pull Latest.</div>
+              <div className="empty" data-testid="empty-state">
+                No headlines yet for {sport.label}{variant ? ` · ${variant}` : ""}. Try Pull Latest or pick another sport.
+              </div>
             ) : (
-              <div className="d-layout" data-testid="story-grid">
-                {columns.map((col, idx) => (
-                  <ColumnGroup key={idx} articles={col} columnIndex={idx} onOpen={openArticle} />
-                ))}
+              <div className="h-layout" data-testid="story-grid">
+                <NewsColumn articles={columns[0]} columnIndex={0} onOpen={openArticle} header="Headlines" />
+                <NewsColumn articles={columns[1]} columnIndex={1} onOpen={openArticle} header="More from the wire" />
+                <NewsColumn articles={columns[2]} columnIndex={2} onOpen={openArticle} header="Also worth a read" />
               </div>
             )}
 

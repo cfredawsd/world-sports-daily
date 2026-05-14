@@ -1,0 +1,38 @@
+{
+  "summary": "Full regression for the Sports Reel + 3-column 'Top Sports News around the World' refactor. Backend: 22/22 pytest cases pass (16 prior + 6 new for q-filter & limit clamp). Frontend Playwright e2e: sports-reel renders 27 items (All + 26 sports — matches explicit catalog list, though prose said 'All + 25'); heading is exactly 'Top Sports News around the World'; story-grid has 3 columns with unique headers ('Headlines' / 'More from the wire' / 'Also worth a read'); no inline thumbnails inside .h-link; reel right arrow scrolls 360px; Cricket caret opens menu with 6 variants (Test/One Day/T20/The Hundred/Women's/Beach Cricket); clicking reel-variant-cricket-t20 sets sport=Cricket, renders variant-chip 'T20', fires GET /api/news?q=T20, and hides featured-2up; variant-clear removes chip; Trail tab still renders gtws-panel; AdPartner toggle works and round-trips back; Para Badminton variant correctly shows empty-state with no crash; ad slots (leaderboard×1, rectangle×6, billboard×1) all present; zero console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Sports Reel count", "issues": ["Review request text says '26 sports total (All + 25)' but the App.js SPORTS catalog and the explicit sport list in the request both contain 27 entries (All + 26 sports). Implementation matches the explicit list; only the summary prose is off by one. Recommend updating the prose to '27 total (All + 26)'."]},
+      {"screen": "Breaking strip + featured-2up (carry-over from iter 2)", "issues": ["BreakingStrip and FeaturedTwoUp are sourced from frontPage (loadFrontPage) so they are now correctly decoupled from activeSport — good. Featured-2up is intentionally hidden when a specific sport is active (per design). No action needed; flagging as resolved."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_wsd_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Cosmetic: align review-request copy ('26 sports total') with the actual catalog of 27 items, or trim catalog by one if the intent was 26.",
+    "Carry-over from iter 1/2: dedupe clicks per visitor in /api/news/click; migrate FastAPI startup/shutdown to lifespan handlers (deprecation warnings in logs)."
+  ],
+  "critical_code_review_comments": [
+    "server.py get_news: re.escape on q is good — protects against regex injection (e.g., '.*' returns []). Verified via test_news_q_regex_special_chars_escaped.",
+    "server.py get_news: `limit` is clamped via min(limit, 200) but the SECOND argument to to_list(limit) is the UNCLAMPED limit. motor's to_list(length) is bounded by the cursor's prior .limit() so it's not a functional bug, but passing the clamped value would be cleaner: docs = await db.articles.find(...).limit(capped).to_list(capped).",
+    "App.js: SPORTS catalog plus three components (SportsReel, GTWSPanel, AdPartnerView, NewsColumn, HeadlineLink, FeaturedTwoUp, BreakingStrip, LiveTicker, AdSlot) now in a single ~490-line App.js. Still under 700-line threshold but trending up — recommend splitting into /components/{SportsReel,NewsColumn,AdSlot,GTWSPanel,AdPartnerView}.jsx.",
+    "App.js loadFeed: when both sport.q and variant are set, variant overrides sport.q. This is intentional (clicking a Cricket variant should search the variant, not 'cricket'), but it means the variant search is unconstrained by the sport category for sports without a backing `cat` (e.g., Cricket T20 will surface any headline containing 'T20', not just cricket ones). Acceptable for MVP; consider sending both q and category when sport.cat is set.",
+    "AdSlot still purely visual (MOCKED — no real Google AdSense / Microsoft Audience SDK).",
+    "GTWS race calendar + athletes still hardcoded client-side (acknowledged POC MOCKED data)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_wsd_api.py (added 6 new tests for q-filter, regex-escape, limit clamping, q+category combo; switched BASE_URL to load from frontend/.env via python-dotenv instead of a hardcoded default)"
+  ],
+  "success_rate": {"backend": "100% (22/22)", "frontend": "100%"},
+  "test_credentials": "N/A — public read-only site",
+  "seed_data_creation": "POST /api/news/refresh fired by autouse fixture — ingested ~100+ articles across 8 backend categories so the q-filter tests have real data.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend pytest at /app/backend/tests/test_wsd_api.py now covers 22 cases including q-filter (match, case-insensitive, no-match empty list, regex-escape) and limit clamping at 200. To run: `python -m pytest /app/backend/tests/test_wsd_api.py -v`. Frontend Playwright coverage: sports-reel (27 items), reel arrows, caret/variant menu (Cricket=6 variants), variant chip + q-query fire, variant-clear, 3-column story-grid with unique headers, no inline thumbnails, featured-2up only on All, GTWS panel on Trail, AdPartner round-trip, empty-state on Para Badminton. AdSlot and GTWS data remain visual/static (acknowledged MOCKED).",
+  "mocked_apis_acknowledged": ["GTWS calendar/athletes (static client-side)", "AdSlot components (visual placeholders, no real ad network tags)", "Live scores fallback when TheSportsDB returns no live events"]
+}
