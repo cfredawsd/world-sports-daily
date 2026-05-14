@@ -46,30 +46,20 @@ a {
 /* ---------- Masthead ---------- */
 .masthead {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 28px;
-    padding: 18px 0 16px;
+    text-align: center;
+    gap: 8px;
+    padding: 22px 0 16px;
     border-bottom: 3px solid var(--ink);
 }
-.masthead-brand {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    min-width: 0;
-    flex: 1 1 auto;
-}
 .masthead-logo {
-    width: clamp(280px, 42vw, 560px);
+    width: clamp(260px, 38vw, 520px);
     height: auto;
     display: block;
-    /* The supplied logo has a white plate behind it; soften the edge so it
-       sits comfortably on the paper background. */
-    background: #fff;
-    border-radius: 4px;
-    padding: 6px 10px;
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 4px 4px 0 rgba(0, 0, 0, 0.05);
+    /* Strip the white plate by multiplying with the paper background. */
+    mix-blend-mode: multiply;
+    background: transparent;
 }
 .masthead h1 {
     font-family: "Bebas Neue", sans-serif;
@@ -85,31 +75,23 @@ a {
 .masthead .tagline {
     font-style: italic;
     color: var(--muted);
-    font-size: 14px;
-    max-width: 280px;
-    text-align: right;
-    flex-shrink: 0;
+    font-size: 13px;
+    max-width: 520px;
+    text-align: center;
+    line-height: 1.45;
 }
 .masthead .edition {
     font-family: "DM Mono", monospace;
-    font-size: 11px;
+    font-size: 9px;
     text-transform: uppercase;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.16em;
     border: 1px solid var(--ink);
-    padding: 4px 10px;
+    padding: 2px 8px;
     display: inline-block;
 }
 @media (max-width: 720px) {
-    .masthead {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .masthead .tagline {
-        text-align: left;
-        max-width: 100%;
-    }
     .masthead-logo {
-        width: 90%;
+        width: 86%;
     }
 }
 
