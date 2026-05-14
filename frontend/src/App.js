@@ -17,108 +17,294 @@ const TABS = [
   { id: "niche", label: "Niche Rising" },
 ];
 
+// Scraped from goldentrailseries.com/calendar — 2026 season trial data.
+const GTWS_RACES = [
+  { date: "Mar 08", name: "Warburton Trail Festival", country: "Australia", tier: "National" },
+  { date: "Mar 22", name: "Salomon EcoTrail Paris", country: "France", tier: "National" },
+  { date: "May 17", name: "Zegama – Aizkorri", country: "Spain", tier: "World Series" },
+  { date: "May 24", name: "Ledro Sky Trentino", country: "Italy", tier: "World Series" },
+  { date: "Jul 05", name: "Quebec Mega Trail", country: "Canada", tier: "World Series" },
+  { date: "Aug 01", name: "Salomon Pitz Alpine Glacier", country: "Austria", tier: "World Series" },
+  { date: "Aug 08", name: "Sierre-Zinal", country: "Switzerland", tier: "World Series" },
+  { date: "Sep 20", name: "Myoko Trail", country: "Japan", tier: "World Series" },
+  { date: "Sep 27", name: "Jinshanling Great Wall", country: "China", tier: "World Series" },
+  { date: "Oct 24", name: "Muju Trail — Grand Finale", country: "South Korea", tier: "Finale" },
+];
+
+const GTWS_ATHLETES = [
+  { name: "Elhousine Elazzaoui", country: "🇲🇦 Morocco", note: "Reigning men's series champion · four wins last season" },
+  { name: "Sophia Laukli", country: "🇺🇸 USA", note: "World Cup skier turned trail dominator" },
+  { name: "Kilian Jornet", country: "🇪🇸 Spain", note: "The face of mountain running — wherever he toes the line, cameras follow" },
+];
+
 const timeAgo = (iso) => {
   if (!iso) return "";
-  const diff = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (diff < 60) return `${Math.round(diff)}s ago`;
-  if (diff < 3600) return `${Math.round(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.round(diff / 3600)}h ago`;
-  return `${Math.round(diff / 86400)}d ago`;
+  const d = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (d < 60) return `${Math.round(d)}s ago`;
+  if (d < 3600) return `${Math.round(d / 60)}m ago`;
+  if (d < 86400) return `${Math.round(d / 3600)}h ago`;
+  return `${Math.round(d / 86400)}d ago`;
 };
 
-function LiveTicker({ scores }) {
-  const items = useMemo(() => {
-    if (!scores || !scores.length) return [];
-    return [...scores, ...scores]; // duplicate for seamless scroll
-  }, [scores]);
-
-  return (
-    <div className="live-ticker" data-testid="live-ticker">
-      <div className="live-badge">
-        <span className="live-dot" />
-        <span>Live Now</span>
-      </div>
-      <div className="live-viewport">
-        <div className="live-track">
-          {items.length === 0 ? (
-            <span>Pulling live scores…</span>
-          ) : (
-            items.map((s, i) => (
-              <span key={i}>
-                <span className="league">{s.league}</span>
-                {s.home} {s.score} {s.away} • {s.status}
-              </span>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function StoryCard({ article, rank, featured, mostVisited, onClick }) {
-  return (
-    <article
-      className={`story-card${featured ? " featured" : ""}`}
-      data-testid={`story-card-${article.id}`}
-      onClick={() => onClick(article)}
-    >
-      {mostVisited && <div className="most-visited-pill">Most visited</div>}
-      <div className="story-rank">
-        <span>{rank}</span>
-      </div>
-      <div className="story-body">
-        <div className="story-tag">
-          {article.tag} {article.clicks_24h > 0 && `• ${article.clicks_24h} reads`}
-        </div>
-        <div className="story-headline">
-          <a
-            href={article.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid={`story-link-${article.id}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClick(article);
-            }}
-          >
-            {article.headline}
-          </a>
-        </div>
-        <div className="story-meta">
-          {article.source} • {timeAgo(article.published_at)}
-        </div>
-      </div>
-      <div
-        className="story-thumb"
-        style={{ backgroundImage: `url('${article.image}')` }}
-      />
-    </article>
-  );
-}
-
-function MiniStory({ article, rank, onClick }) {
+/* ─── AD SLOTS ─────────────────────────────────────────────────────────────
+   Sized to standard IAB units so we can drop in Google AdSense / Microsoft
+   Advertising tags later without re-flowing the layout. */
+function AdSlot({ size = "rectangle", network = "google" }) {
+  const sizes = {
+    leaderboard: { w: 728, h: 90, label: "728 × 90 Leaderboard" },
+    rectangle: { w: 300, h: 250, label: "300 × 250 Medium Rectangle" },
+    halfpage: { w: 300, h: 600, label: "300 × 600 Half-Page" },
+    billboard: { w: 970, h: 250, label: "970 × 250 Billboard" },
+  };
+  const s = sizes[size] || sizes.rectangle;
+  const netLabel = network === "microsoft" ? "Microsoft Advertising" : "Google Ads";
   return (
     <div
-      className="mini-story"
-      onClick={() => onClick(article)}
-      data-testid={`mini-story-${article.id}`}
+      className={`adslot adslot-${size}`}
+      style={{ maxWidth: s.w, aspectRatio: `${s.w} / ${s.h}` }}
+      data-testid={`adslot-${size}`}
     >
-      <div className="mini-rank">{rank}</div>
-      <div>
-        <div className="mini-headline">{article.headline}</div>
-        <div className="mini-meta">
-          {article.source} • {timeAgo(article.published_at)}
+      <div className="adslot-inner">
+        <div className="adslot-label">Advertisement · {netLabel}</div>
+        <div className="adslot-size">{s.label}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── DENSE STORY LINK (Liberty-Daily style) ───────────────────────────── */
+function StoryLink({ article, withThumb, emphasis, onClick }) {
+  return (
+    <div
+      className={`d-link${emphasis ? " emphasis" : ""}`}
+      data-testid={`story-link-${article.id}`}
+      onClick={() => onClick(article)}
+    >
+      {withThumb && (
+        <div
+          className="d-thumb"
+          style={{ backgroundImage: `url('${article.image}')` }}
+          aria-hidden="true"
+        />
+      )}
+      <a
+        href={article.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => { e.stopPropagation(); onClick(article); }}
+      >
+        {article.headline}
+      </a>
+      <div className="d-source">
+        {article.source}{article.clicks_24h > 0 && ` · ${article.clicks_24h} reads`}
+      </div>
+    </div>
+  );
+}
+
+function ColumnGroup({ articles, columnIndex, onOpen }) {
+  // Split this column's articles into groups of 5 with ads between groups.
+  const groups = [];
+  for (let i = 0; i < articles.length; i += 5) groups.push(articles.slice(i, i + 5));
+  return (
+    <div className={`d-column d-column-${columnIndex + 1}`} data-testid={`column-${columnIndex + 1}`}>
+      {groups.map((grp, gi) => (
+        <div key={gi}>
+          <div className="d-group">
+            {grp.map((a, idx) => (
+              <StoryLink
+                key={a.id}
+                article={a}
+                withThumb={idx === 2}            // one thumb per group for visual rhythm
+                emphasis={a.clicks_24h >= 3}      // red emphasis when "hot"
+                onClick={onOpen}
+              />
+            ))}
+          </div>
+          {gi === 0 && <AdSlot size="rectangle" network={columnIndex === 1 ? "microsoft" : "google"} />}
+          {gi === 2 && <AdSlot size="rectangle" network="google" />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function LiveTicker({ scores }) {
+  const items = useMemo(() => (scores && scores.length ? [...scores, ...scores] : []), [scores]);
+  return (
+    <div className="live-ticker" data-testid="live-ticker">
+      <div className="live-badge"><span className="live-dot" /><span>Live Now</span></div>
+      <div className="live-viewport">
+        <div className="live-track">
+          {items.length === 0 ? <span>Pulling live scores…</span> : items.map((s, i) => (
+            <span key={i}><span className="league">{s.league}</span>{s.home} {s.score} {s.away} • {s.status}</span>
+          ))}
         </div>
       </div>
     </div>
   );
 }
 
+/* ─── TOP BREAKING STRIP & FEATURED 2-UP ───────────────────────────────── */
+function BreakingStrip({ articles, onOpen }) {
+  const items = articles.slice(0, 10);
+  if (!items.length) return null;
+  return (
+    <div className="d-breaking" data-testid="breaking-strip">
+      {items.map((a, i) => (
+        <a
+          key={a.id}
+          href={a.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={i % 4 === 0 ? "hot" : ""}
+          onClick={(e) => { e.stopPropagation(); onOpen(a); }}
+        >
+          {a.headline}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function FeaturedTwoUp({ articles, onOpen }) {
+  const feats = articles.slice(0, 2);
+  if (feats.length < 2) return null;
+  return (
+    <div className="d-featured" data-testid="featured-2up">
+      {feats.map((a) => (
+        <article
+          key={a.id}
+          className="d-feat"
+          onClick={() => onOpen(a)}
+          data-testid={`featured-${a.id}`}
+        >
+          <div className="d-feat-img" style={{ backgroundImage: `url('${a.image}')` }} />
+          <div className="d-feat-headline">
+            <a
+              href={a.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => { e.stopPropagation(); onOpen(a); }}
+            >
+              {a.headline}
+            </a>
+          </div>
+          <div className="d-feat-meta">{a.source} · {timeAgo(a.published_at)}</div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+/* ─── GTWS POC PANEL (Trail tab) ───────────────────────────────────────── */
+function GTWSPanel() {
+  return (
+    <section className="gtws-panel" data-testid="gtws-panel">
+      <div className="gtws-head">
+        <div>
+          <div className="gtws-pretitle">Featured event series · WSD AdPartner POC</div>
+          <h2 className="gtws-title">Golden Trail World Series 2026</h2>
+          <p className="gtws-sub">
+            Trail running's most cinematic circuit — mountain stages, global field, live on YouTube. WSD is amplifying every stop.
+          </p>
+        </div>
+        <a className="gtws-cta" href="https://www.youtube.com/@GoldenTrailSeries" target="_blank" rel="noopener noreferrer" data-testid="gtws-watch-btn">
+          Watch live on YouTube ↗
+        </a>
+      </div>
+      <div className="gtws-grid">
+        <div className="gtws-col">
+          <h3>2026 Race Calendar</h3>
+          <ul className="gtws-races">
+            {GTWS_RACES.map((r) => (
+              <li key={r.name + r.date} data-testid={`gtws-race-${r.name.replace(/\W+/g, "-").toLowerCase()}`}>
+                <div className="race-date">{r.date}</div>
+                <div className="race-body">
+                  <div className="race-name">{r.name}</div>
+                  <div className="race-meta">{r.country} · {r.tier}</div>
+                </div>
+                <a className="race-link" href="https://goldentrailseries.com/calendar/" target="_blank" rel="noopener noreferrer">Details ↗</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="gtws-col">
+          <h3>Athletes to watch</h3>
+          <ul className="gtws-athletes">
+            {GTWS_ATHLETES.map((a) => (
+              <li key={a.name}>
+                <div className="athlete-name">{a.name} <span className="athlete-flag">{a.country}</span></div>
+                <div className="athlete-note">{a.note}</div>
+              </li>
+            ))}
+          </ul>
+          <div style={{ marginTop: 16 }}>
+            <AdSlot size="rectangle" network="google" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── AD PARTNER VIEW ──────────────────────────────────────────────────── */
+function AdPartnerView({ onBack }) {
+  return (
+    <div className="partners" data-testid="adpartner-view">
+      <button className="partners-back" onClick={onBack} data-testid="partners-back-btn">← Back to the front page</button>
+      <header className="partners-hero">
+        <div className="kicker">For publishers, leagues, sponsors & event organisers</div>
+        <h1>Become an AdPartner.</h1>
+        <p>
+          WSD is the menu, not the kitchen. We curate global sports headlines and send readers straight to your page,
+          full publication, no rewrites, no reframes. Three reasons to plug in.
+        </p>
+      </header>
+      <div className="pillars">
+        <article className="pillar" data-testid="pillar-traffic">
+          <div className="pillar-num">01</div>
+          <h3>Your ad revenue stays with you</h3>
+          <p>
+            Every WSD click opens your article on your domain in a new tab, presented exactly as you published it.
+            We never reframe, never rehost, never paywall-bypass. Just a steady, qualified pipe of sports-hungry readers
+            into your inventory.
+          </p>
+        </article>
+        <article className="pillar" data-testid="pillar-promote">
+          <div className="pillar-num">02</div>
+          <h3>Programmatic promotion of your beat</h3>
+          <p>
+            Want your trail-running coverage, local football desk or a specific exclusive boosted? Our slotting engine
+            lets AdPartners promote articles or whole publications by sport, region, event, or keyword.
+          </p>
+        </article>
+        <article className="pillar" data-testid="pillar-paas">
+          <div className="pillar-num">03</div>
+          <h3>Event-driven PaaS (V2 — coming)</h3>
+          <p>
+            For niche sports & event organisers: pre-event banners, live-stream embeds during competition,
+            post-event analytics, exclusive podcast and athlete content. We turn underviewed events into measurable
+            economic engines.
+          </p>
+        </article>
+      </div>
+      <section className="partners-cta">
+        <h3>Bring your sport to the front page.</h3>
+        <p>
+          Email <a href="mailto:WSD.AdPartner@worldsportdaily.com">WSD.AdPartner@worldsportdaily.com</a> with your
+          publication, RSS feed, or event series — we'll be in touch within 48 hours.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+/* ─── APP ──────────────────────────────────────────────────────────────── */
 function App() {
   const [activeTab, setActiveTab] = useState("all");
+  const [view, setView] = useState("home");
   const [articles, setArticles] = useState([]);
-  const [mostVisited, setMostVisited] = useState([]);
   const [scores, setScores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -126,65 +312,35 @@ function App() {
   const loadFeed = useCallback(async (tab) => {
     setLoading(true);
     try {
-      const params = tab === "all" ? {} : { category: tab };
-      const [feed, mv] = await Promise.all([
-        axios.get(`${API}/news`, { params }),
-        axios.get(`${API}/news/most-visited`, { params: { limit: 5 } }),
-      ]);
-      setArticles(feed.data || []);
-      setMostVisited(mv.data || []);
-    } catch (err) {
-      console.error("Failed to load feed", err);
-      setArticles([]);
-    } finally {
-      setLoading(false);
-    }
+      const params = tab === "all" ? { limit: 60 } : { category: tab, limit: 60 };
+      const r = await axios.get(`${API}/news`, { params });
+      setArticles(r.data || []);
+    } catch { setArticles([]); }
+    finally { setLoading(false); }
   }, []);
 
   const loadScores = useCallback(async () => {
-    try {
-      const r = await axios.get(`${API}/scores/live`);
-      setScores(r.data || []);
-    } catch (e) {
-      console.error("scores failed", e);
-    }
+    try { const r = await axios.get(`${API}/scores/live`); setScores(r.data || []); } catch { /* noop */ }
   }, []);
 
-  useEffect(() => {
-    loadFeed(activeTab);
-  }, [activeTab, loadFeed]);
+  useEffect(() => { loadFeed(activeTab); }, [activeTab, loadFeed]);
+  useEffect(() => { loadScores(); const id = setInterval(loadScores, 60_000); return () => clearInterval(id); }, [loadScores]);
 
-  useEffect(() => {
-    loadScores();
-    const id = setInterval(loadScores, 60_000);
-    return () => clearInterval(id);
-  }, [loadScores]);
+  const registerClick = async (a) => { try { await axios.post(`${API}/news/click`, { article_id: a.id }); } catch { /* noop */ } };
+  const openArticle = (a) => { registerClick(a); window.open(a.url, "_blank", "noopener,noreferrer"); };
+  const refresh = async () => { setRefreshing(true); try { await axios.post(`${API}/news/refresh`); await loadFeed(activeTab); } finally { setRefreshing(false); } };
 
-  const registerClick = async (article) => {
-    try {
-      await axios.post(`${API}/news/click`, { article_id: article.id });
-    } catch (e) {
-      // non-blocking
-    }
-  };
-
-  const refresh = async () => {
-    setRefreshing(true);
-    try {
-      await axios.post(`${API}/news/refresh`);
-      await loadFeed(activeTab);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
-  const columnTitle = useMemo(() => {
-    if (activeTab === "all") return "Live Stream";
-    const t = TABS.find((x) => x.id === activeTab);
-    return t ? `${t.label} Stream` : "Stream";
-  }, [activeTab]);
+  /* Split articles across 3 columns after reserving featured/breaking slots. */
+  const { breaking, featured, columns } = useMemo(() => {
+    const remaining = articles.slice(2);   // featured took the first 2
+    const cols = [[], [], []];
+    remaining.forEach((a, i) => cols[i % 3].push(a));
+    return {
+      breaking: articles.slice(0, 10),
+      featured: articles.slice(0, 2),
+      columns: cols,
+    };
+  }, [articles]);
 
   return (
     <div className="App">
@@ -193,174 +349,76 @@ function App() {
           <div className="edition" data-testid="edition">
             Edition · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · Issue 001
           </div>
-          <div className="masthead-lockup">
-            <img
-              src="/assets/wsd-globe.png"
-              alt=""
-              aria-hidden="true"
-              className="masthead-globe"
-              data-testid="masthead-globe"
-            />
-            <img
-              src="/assets/wsd-wordmark.png"
-              alt="World Sports Daily"
-              className="masthead-wordmark"
-              data-testid="masthead-wordmark"
-            />
+          <div className="masthead-lockup" onClick={() => setView("home")} style={{ cursor: "pointer" }}>
+            <img src="/assets/wsd-globe.png" alt="" aria-hidden="true" className="masthead-globe" data-testid="masthead-globe" />
+            <img src="/assets/wsd-wordmark.png" alt="World Sports Daily" className="masthead-wordmark" data-testid="masthead-wordmark" />
           </div>
           <div className="tagline">
-            The front page of global sports. Headlines from the publishers that
-            cover the game — delivered straight, no clickbait rewrites.
+            The front page of global sports. Headlines from the publishers that cover the game — delivered straight, no clickbait rewrites.
           </div>
         </header>
 
-        <LiveTicker scores={scores} />
+        {view === "adpartner" ? (
+          <AdPartnerView onBack={() => setView("home")} />
+        ) : (
+          <>
+            <LiveTicker scores={scores} />
 
-        <nav className="tabs" data-testid="tabs-nav">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              className={`tab-btn${activeTab === t.id ? " active" : ""}`}
-              onClick={() => setActiveTab(t.id)}
-              data-testid={`tab-${t.id}`}
-            >
-              {t.label}
-              {t.newBadge && <span className="new-badge">NEW</span>}
-            </button>
-          ))}
-        </nav>
+            {!loading && <BreakingStrip articles={breaking} onOpen={openArticle} />}
 
-        <section className="intro-strip">
-          <div>
-            <div className="intro-main">
-              Scan the world's sports headlines in seconds.
-            </div>
-            <div className="intro-sub">
-              Click any story to jump straight to the original publisher. Fresh
-              feed every 20 minutes across {TABS.length - 1} sports.
-            </div>
-          </div>
-          <div className="intro-pill">Sports News Aggregator</div>
-        </section>
+            <div className="d-topbanner-wrap"><AdSlot size="leaderboard" network="google" /></div>
 
-        <div className="layout">
-          {/* LEFT: Most Visited 24h */}
-          <aside data-testid="sidebar-left">
-            <div className="widget">
-              <h3>Most Visited · 24h</h3>
-              {mostVisited.length === 0 ? (
-                <div className="empty">Tracking starts with the first click.</div>
-              ) : (
-                mostVisited.map((a, i) => (
-                  <MiniStory
-                    key={a.id}
-                    article={a}
-                    rank={i + 1}
-                    onClick={(art) => {
-                      registerClick(art);
-                      window.open(art.url, "_blank", "noopener,noreferrer");
-                    }}
-                  />
-                ))
-              )}
-            </div>
+            {!loading && <FeaturedTwoUp articles={featured} onOpen={openArticle} />}
 
-            <div className="ad-card">
-              <div>
-                <div className="ad-label">Advertisement</div>
-                <div>Reach fans where they discover what to watch next.</div>
-              </div>
-              <div className="pill">Reserve slot</div>
-            </div>
-          </aside>
+            <nav className="tabs" data-testid="tabs-nav">
+              {TABS.map((t) => (
+                <button key={t.id} className={`tab-btn${activeTab === t.id ? " active" : ""}`} onClick={() => setActiveTab(t.id)} data-testid={`tab-${t.id}`}>
+                  {t.label}{t.newBadge && <span className="new-badge">NEW</span>}
+                </button>
+              ))}
+            </nav>
 
-          {/* CENTER: main stream */}
-          <main data-testid="main-stream">
-            <div className="column-title">
-              {columnTitle}
-              <span className="accent">Updated every 20 min</span>
-            </div>
+            {activeTab === "trail" && <GTWSPanel />}
+
+            <section className="d-streamhead">
+              <h2>{activeTab === "all" ? "Live Stream" : `${TABS.find((t) => t.id === activeTab)?.label} Stream`}</h2>
+              <span className="d-streamhead-accent">Updated every 20 min · click any headline to open the source page</span>
+            </section>
 
             {loading ? (
-              <div className="stream">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="skeleton" />
-                ))}
-              </div>
-            ) : articles.length === 0 ? (
-              <div className="empty">
-                No stories yet. The feeds are still warming up — try the refresh
-                button below.
-              </div>
-            ) : (
-              <div className="stream">
-                {articles.slice(0, 15).map((a, i) => (
-                  <div key={a.id}>
-                    <StoryCard
-                      article={a}
-                      rank={i + 1}
-                      featured={i === 0}
-                      mostVisited={i === 0 && a.clicks_24h > 0}
-                      onClick={(art) => {
-                        registerClick(art);
-                        window.open(art.url, "_blank", "noopener,noreferrer");
-                      }}
-                    />
-                    {i === 2 && (
-                      <div className="ad-card" style={{ marginTop: 14 }}>
-                        <div>
-                          <div className="ad-label">Advertisement</div>
-                          <div>Premium placement for global sports brands.</div>
-                        </div>
-                        <div className="pill">Target fans</div>
-                      </div>
-                    )}
+              <div className="d-layout">
+                {[0, 1, 2].map((c) => (
+                  <div key={c} className="d-column">
+                    {[...Array(8)].map((_, i) => <div key={i} className="d-skel" />)}
                   </div>
                 ))}
               </div>
-            )}
-          </main>
-
-          {/* RIGHT: Trending tags / extras */}
-          <aside data-testid="sidebar-right">
-            <div className="widget">
-              <h3>Right Now</h3>
-              {articles.slice(15, 20).map((a, i) => (
-                <MiniStory
-                  key={a.id}
-                  article={a}
-                  rank={i + 1}
-                  onClick={(art) => {
-                    registerClick(art);
-                    window.open(art.url, "_blank", "noopener,noreferrer");
-                  }}
-                />
-              ))}
-              {articles.slice(15, 20).length === 0 && !loading && (
-                <div className="empty">More stories incoming.</div>
-              )}
-            </div>
-
-            <div className="widget">
-              <h3>Sources</h3>
-              <div style={{ fontSize: 12, lineHeight: 1.7, color: "var(--muted)" }}>
-                ESPN · BBC Sport · Guardian · Sky Sports · CBS · Yahoo · Runner's
-                World · iRunFar · Autosport · Dot Esports · and more.
+            ) : articles.length === 0 ? (
+              <div className="empty">No stories yet — try Pull Latest.</div>
+            ) : (
+              <div className="d-layout" data-testid="story-grid">
+                {columns.map((col, idx) => (
+                  <ColumnGroup key={idx} articles={col} columnIndex={idx} onOpen={openArticle} />
+                ))}
               </div>
-            </div>
-          </aside>
-        </div>
+            )}
+
+            <div className="d-bottombanner-wrap"><AdSlot size="billboard" network="microsoft" /></div>
+          </>
+        )}
 
         <footer className="foot" data-testid="footer">
-          <span>© World Sports Daily — Headlines aggregated from public RSS feeds.</span>
-          <button
-            className="refresh-btn"
-            onClick={refresh}
-            disabled={refreshing}
-            data-testid="refresh-btn"
-          >
-            {refreshing ? "Refreshing…" : "Pull latest"}
-          </button>
+          <span>© World Sports Daily — Aggregated from public RSS, links open on the publisher's own page.</span>
+          <div style={{ display: "flex", gap: 10 }}>
+            <button className="refresh-btn" onClick={() => setView(view === "adpartner" ? "home" : "adpartner")} data-testid="adpartner-link">
+              {view === "adpartner" ? "Back to front page" : "Become an AdPartner"}
+            </button>
+            {view === "home" && (
+              <button className="refresh-btn" onClick={refresh} disabled={refreshing} data-testid="refresh-btn">
+                {refreshing ? "Refreshing…" : "Pull latest"}
+              </button>
+            )}
+          </div>
         </footer>
       </div>
     </div>

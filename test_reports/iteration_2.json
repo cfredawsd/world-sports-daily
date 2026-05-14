@@ -1,0 +1,36 @@
+{
+  "summary": "Tested World Sports Daily refactor (3-column Liberty-Daily layout + AdPartner view + GTWS Trail panel + IAB ad slots). Backend regression: 16/16 pytest cases passed. Frontend Playwright e2e: all data-testid elements render (masthead, live-ticker, breaking-strip with 10 links, leaderboard ad, featured-2up with 2 cards, 9 tabs, 3-column story-grid with 6 inline rectangle ads, billboard, refresh-btn, adpartner-link). Tab switch to Trail reveals GTWS panel with 10 races (Zegama/Ledro/Sierre-Zinal/Muju etc.) + 3 athletes (Elazzaoui/Laukli/Jornet) and YouTube watch button linking to @GoldenTrailSeries. AdPartner view shows hero, 3 pillars (traffic/promote/paas), and WSD.AdPartner@worldsportdaily.com email. POST /api/news/click fires on breaking-link click; POST /api/news/refresh fires on refresh button. Zero console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "AdPartner hero", "issues": ["Email rendered as 'WSDAdPartner@worldsportdaily.com' visually — the period between WSD and AdPartner is in DOM (verified via text_content) but the chosen font + kerning makes the dot easy to miss. Consider increasing letter-spacing or visually separating WSD · AdPartner."]},
+    {"screen": "Featured 2-up + breaking strip", "issues": ["BreakingStrip and FeaturedTwoUp re-render with tab-filtered articles, so on Trail/Football tabs the 'breaking' headlines change too. If breaking/featured are meant to always reflect 'global front-page', they should be sourced from an unfiltered fetch independent of activeTab. Current behavior is internally consistent but may not match editorial intent."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_wsd_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optional: decouple breaking-strip + featured-2up from active tab so they always show 'front page' headlines.",
+    "Optional: tighten visual of WSD.AdPartner email (font picks up the dot poorly).",
+    "Carry-over from iter 1: clamp /api/news?limit, dedupe clicks per visitor, migrate FastAPI startup/shutdown to lifespan."
+  ],
+  "critical_code_review_comments": [
+    "App.js BreakingStrip/FeaturedTwoUp re-render with category-filtered articles — likely unintended (should be globally pinned).",
+    "registerClick is fire-and-forget; bot/duplicate clicks not throttled (existing carry-over).",
+    "GTWS data is hardcoded in App.js (acknowledged POC mock) — fine for now but should move to backend /api/featured-events when productionised.",
+    "AdSlot is purely a visual placeholder; no real Google AdSense or Microsoft Audience SDK loaded yet (MOCKED).",
+    "App.js is approaching 430 lines with multiple components inline; consider splitting into /components/{AdSlot,StoryLink,GTWSPanel,AdPartnerView}.jsx for maintainability (under 700-line threshold but trending up)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "N/A — public read-only site",
+  "seed_data_creation": "Re-triggered POST /api/news/refresh via pytest fixture; ingested 100+ articles across 8 categories.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend pytest at /app/backend/tests/test_wsd_api.py covers all 7 endpoints (16 cases inc. 8 category params). Frontend Playwright happy-path validated: masthead, live-ticker, breaking-strip (10), adslot-leaderboard, featured-2up (2), 9 tabs, story-grid w/ 3 columns + 6 inline rectangle ads, adslot-billboard, refresh-btn integration, adpartner-link toggle, GTWS panel on Trail tab (10 races + 3 athletes + YouTube CTA), partners-back-btn navigation. Note GTWS data is static client-side (intentional POC) and AdSlot is a visual shell (no real Google/MS ad tags). Two known design observations under frontend_issues.design_issues — non-blocking.",
+  "mocked_apis_acknowledged": ["GTWS calendar/athletes (static client-side)", "AdSlot components (visual placeholders, no real ad network tags)", "Live scores fallback when TheSportsDB returns no live events"]
+}
