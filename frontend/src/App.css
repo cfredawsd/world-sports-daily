@@ -867,3 +867,13 @@ a {
     animation: shimmer 1.4s linear infinite;
     margin-bottom: 6px;
 }
+
+/* AdPartner email visual treatment */
+.adp-email { letter-spacing: 0.02em; }
+.adp-email .adp-dot {
+    display: inline-block;
+    margin: 0 4px;
+    color: var(--lane);
+    font-weight: 700;
+    transform: translateY(-1px);
+}

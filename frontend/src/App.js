@@ -292,7 +292,7 @@ function AdPartnerView({ onBack }) {
       <section className="partners-cta">
         <h3>Bring your sport to the front page.</h3>
         <p>
-          Email <a href="mailto:WSD.AdPartner@worldsportdaily.com">WSD.AdPartner@worldsportdaily.com</a> with your
+          Email <a href="mailto:WSD.AdPartner@worldsportdaily.com" className="adp-email"><strong>WSD</strong><span className="adp-dot">·</span><strong>AdPartner</strong>@worldsportdaily.com</a> with your
           publication, RSS feed, or event series — we'll be in touch within 48 hours.
         </p>
       </section>
@@ -305,9 +305,17 @@ function App() {
   const [activeTab, setActiveTab] = useState("all");
   const [view, setView] = useState("home");
   const [articles, setArticles] = useState([]);
+  const [frontPage, setFrontPage] = useState([]);  // always-global, drives breaking + featured
   const [scores, setScores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  const loadFrontPage = useCallback(async () => {
+    try {
+      const r = await axios.get(`${API}/news`, { params: { limit: 30 } });
+      setFrontPage(r.data || []);
+    } catch { /* noop */ }
+  }, []);
 
   const loadFeed = useCallback(async (tab) => {
     setLoading(true);
@@ -324,23 +332,29 @@ function App() {
   }, []);
 
   useEffect(() => { loadFeed(activeTab); }, [activeTab, loadFeed]);
+  useEffect(() => { loadFrontPage(); }, [loadFrontPage]);
   useEffect(() => { loadScores(); const id = setInterval(loadScores, 60_000); return () => clearInterval(id); }, [loadScores]);
 
   const registerClick = async (a) => { try { await axios.post(`${API}/news/click`, { article_id: a.id }); } catch { /* noop */ } };
   const openArticle = (a) => { registerClick(a); window.open(a.url, "_blank", "noopener,noreferrer"); };
-  const refresh = async () => { setRefreshing(true); try { await axios.post(`${API}/news/refresh`); await loadFeed(activeTab); } finally { setRefreshing(false); } };
+  const refresh = async () => {
+    setRefreshing(true);
+    try {
+      await axios.post(`${API}/news/refresh`);
+      await Promise.all([loadFeed(activeTab), loadFrontPage()]);
+    } finally { setRefreshing(false); }
+  };
 
-  /* Split articles across 3 columns after reserving featured/breaking slots. */
-  const { breaking, featured, columns } = useMemo(() => {
-    const remaining = articles.slice(2);   // featured took the first 2
+  /* Split tab-filtered articles across 3 columns. */
+  const columns = useMemo(() => {
     const cols = [[], [], []];
-    remaining.forEach((a, i) => cols[i % 3].push(a));
-    return {
-      breaking: articles.slice(0, 10),
-      featured: articles.slice(0, 2),
-      columns: cols,
-    };
+    articles.forEach((a, i) => cols[i % 3].push(a));
+    return cols;
   }, [articles]);
+
+  /* Breaking + featured always come from the global front page, independent of tab. */
+  const breaking = useMemo(() => frontPage.slice(0, 10), [frontPage]);
+  const featured = useMemo(() => frontPage.slice(0, 2), [frontPage]);
 
   return (
     <div className="App">
