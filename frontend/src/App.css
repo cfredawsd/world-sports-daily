@@ -1414,3 +1414,70 @@ a {
     padding: 0;
 }
 .foot-link:hover { color: var(--signal); text-decoration: underline; }
+
+/* ─── SPORT TEASERS (additive section below NAV) ───────────────────────── */
+.teasers { margin-top: 16px; }
+.teasers-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--ink);
+}
+.teasers-head h2 {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: clamp(18px, 1.9vw, 24px);
+    letter-spacing: 0.04em;
+    margin: 0;
+    text-align: left;
+}
+.teasers-accent {
+    font-family: "DM Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--signal);
+    text-transform: uppercase;
+}
+.teasers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--ink);
+}
+@media (max-width: 980px) { .teasers-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 680px) { .teasers-grid { grid-template-columns: 1fr; } }
+.teasers-col {
+    padding: 12px 18px 14px;
+    border-right: 1px solid rgba(0,0,0,0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.teasers-col:last-child { border-right: none; }
+@media (max-width: 980px) { .teasers-col { border-right: none; } }
+
+.teaser { padding: 6px 0; border-bottom: 1px dashed rgba(0,0,0,0.12); }
+.teaser:last-child { border-bottom: none; }
+.teaser-sport {
+    background: none;
+    border: none;
+    padding: 0 0 4px;
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--signal);
+    cursor: pointer;
+    text-transform: uppercase;
+    display: inline-block;
+}
+.teaser-sport:hover { text-decoration: underline; }
+.teaser-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.teaser-list a {
+    font-family: "Newsreader", serif;
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--ink);
+    display: block;
+}
+.teaser-list a:hover { color: var(--signal); text-decoration: underline; }

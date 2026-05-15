@@ -328,6 +328,67 @@ function GTWSPanel() {
   );
 }
 
+/* ─── SPORT TEASERS (below NAV, above main news, home only) ─────────────
+   Additive: peeks at 9 sports with 2 headlines each so readers can jump
+   straight to a sport-specific page. Text only, no thumbnails. */
+function SportTeasers({ frontPage, onPickSport, onOpenArticle }) {
+  const buckets = useMemo(() => {
+    const byCat = {};
+    (frontPage || []).forEach((a) => {
+      if (!byCat[a.category]) byCat[a.category] = [];
+      if (byCat[a.category].length < 2) byCat[a.category].push(a);
+    });
+    return Object.keys(byCat)
+      .map((cat) => {
+        const sport = SPORTS.find((s) => s.cat === cat) || { id: cat, label: cat };
+        return { cat, sport, articles: byCat[cat] };
+      })
+      .filter((b) => b.articles.length > 0)
+      .slice(0, 9);
+  }, [frontPage]);
+
+  if (buckets.length === 0) return null;
+  const cols = [[], [], []];
+  buckets.forEach((b, i) => cols[i % 3].push(b));
+
+  return (
+    <section className="teasers" data-testid="sport-teasers">
+      <header className="teasers-head">
+        <h2>Front-page teasers · jump to a sport</h2>
+        <span className="teasers-accent">Mix of all sports · updated every 20 min</span>
+      </header>
+      <div className="teasers-grid">
+        {cols.map((col, idx) => (
+          <div key={idx} className="teasers-col" data-testid={`teasers-col-${idx + 1}`}>
+            {col.map((b) => (
+              <div key={b.cat} className="teaser" data-testid={`teaser-${b.sport.id}`}>
+                <button
+                  className="teaser-sport"
+                  onClick={() => onPickSport(b.sport.id)}
+                  data-testid={`teaser-sport-${b.sport.id}`}
+                >{b.sport.label} →</button>
+                <ul className="teaser-list">
+                  {b.articles.map((a) => (
+                    <li key={a.id}>
+                      <a
+                        href={a.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => { e.stopPropagation(); onOpenArticle(a); }}
+                        data-testid={`teaser-link-${a.id}`}
+                      >{a.headline}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* ─── AD PARTNER VIEW (with real signup form) ──────────────────────────── */
 const ADPARTNER_TYPES = [
   "Curated promotion (our slotting engine boosts your beat)",
