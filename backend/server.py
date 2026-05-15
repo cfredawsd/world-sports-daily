@@ -63,6 +63,16 @@ RSS_SOURCES: List[dict] = [
     {"name": "Guardian Football", "url": "https://www.theguardian.com/football/rss", "category": "soccer", "tag": "Football"},
     {"name": "ESPN Soccer", "url": "https://www.espn.com/espn/rss/soccer/news", "category": "soccer", "tag": "Soccer"},
     {"name": "Sky Sports Football", "url": "https://www.skysports.com/rss/12040", "category": "soccer", "tag": "Premier League"},
+    {"name": "Bundesliga", "url": "https://www.bundesliga.com/rss", "category": "soccer", "tag": "Bundesliga"},
+    # Cricket (new)
+    {"name": "BBC Cricket", "url": "http://feeds.bbci.co.uk/sport/cricket/rss.xml", "category": "cricket", "tag": "Cricket"},
+    {"name": "Guardian Cricket", "url": "https://www.theguardian.com/sport/cricket/rss", "category": "cricket", "tag": "Cricket"},
+    # Baseball (new)
+    {"name": "CBS MLB", "url": "https://www.cbssports.com/rss/headlines/mlb/", "category": "baseball", "tag": "MLB"},
+    # Hockey (new)
+    {"name": "BBC Ice Hockey", "url": "http://feeds.bbci.co.uk/sport/ice-hockey/rss.xml", "category": "hockey", "tag": "Ice Hockey"},
+    {"name": "CBS NHL", "url": "https://www.cbssports.com/rss/headlines/nhl/", "category": "hockey", "tag": "NHL"},
+    {"name": "Yahoo NHL", "url": "https://sports.yahoo.com/nhl/rss.xml", "category": "hockey", "tag": "NHL"},
     # Tennis
     {"name": "Tennis.com", "url": "https://www.tennis.com/rss.xml", "category": "tennis", "tag": "Tennis"},
     {"name": "ESPN Tennis", "url": "https://www.espn.com/espn/rss/tennis/news", "category": "tennis", "tag": "Tennis"},
@@ -93,6 +103,9 @@ RSS_SOURCES: List[dict] = [
     {"name": "Runner's World", "url": "https://www.runnersworld.com/rss/all.xml/", "category": "running", "tag": "Running"},
     {"name": "Let's Run", "url": "https://www.letsrun.com/news/feed/", "category": "running", "tag": "Track & Field"},
     {"name": "World Athletics", "url": "https://worldathletics.org/feeds/news", "category": "running", "tag": "Athletics"},
+    {"name": "Outside RUN", "url": "https://run.outsideonline.com/feed", "category": "running", "tag": "Running"},
+    {"name": "Trail Runner Magazine", "url": "https://www.trailrunnermag.com/feed", "category": "running", "tag": "Trail"},
+    {"name": "Canadian Running", "url": "https://runningmagazine.ca/feed/", "category": "running", "tag": "Running"},
     # Trail / Ultra
     {"name": "iRunFar", "url": "https://www.irunfar.com/feed", "category": "trail", "tag": "Ultra"},
     {"name": "Trail Running Mag", "url": "https://trailrunnermag.com/feed", "category": "trail", "tag": "Trail"},
@@ -108,6 +121,7 @@ RSS_SOURCES: List[dict] = [
     {"name": "ESPN F1", "url": "https://www.espn.com/espn/rss/rpm/news", "category": "motorsports", "tag": "Motorsports"},
     {"name": "Motorsport.com", "url": "https://www.motorsport.com/rss/all/news/", "category": "motorsports", "tag": "Motorsport"},
     {"name": "BBC F1", "url": "http://feeds.bbci.co.uk/sport/formula1/rss.xml", "category": "motorsports", "tag": "F1"},
+    {"name": "Formula1.com", "url": "https://www.formula1.com/en/latest/all.xml", "category": "motorsports", "tag": "F1"},
     # Wrestling
     {"name": "Wrestling Inc", "url": "https://www.wrestlinginc.com/feed/", "category": "wrestling", "tag": "Wrestling"},
     # MMA
@@ -172,6 +186,9 @@ FALLBACK_IMAGES = {
     "skiing": "https://images.pexels.com/photos/848612/pexels-photo-848612.jpeg?auto=compress&cs=tinysrgb&w=800",
     "surfing": "https://images.pexels.com/photos/390051/surfer-wave-sunset-the-indian-ocean-390051.jpeg?auto=compress&cs=tinysrgb&w=800",
     "martial": "https://images.pexels.com/photos/7045671/pexels-photo-7045671.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "cricket": "https://images.pexels.com/photos/3628912/pexels-photo-3628912.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "baseball": "https://images.pexels.com/photos/1308713/pexels-photo-1308713.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "hockey": "https://images.pexels.com/photos/47730/the-ice-cold-ice-skating-ice-rink-47730.jpeg?auto=compress&cs=tinysrgb&w=800",
     "niche": "https://images.pexels.com/photos/2402771/pexels-photo-2402771.jpeg?auto=compress&cs=tinysrgb&w=800",
 }
 
@@ -179,7 +196,7 @@ CATEGORIES = [
     "football", "basketball", "soccer", "running", "trail", "motorsports", "esports",
     "tennis", "volleyball", "tabletennis", "rugby", "golf", "badminton", "boxing",
     "swimming", "cycling", "wrestling", "mma", "handball", "gymnastics", "skiing",
-    "surfing", "martial", "niche",
+    "surfing", "martial", "cricket", "baseball", "hockey", "niche",
 ]
 
 
