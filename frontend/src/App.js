@@ -328,37 +328,336 @@ function GTWSPanel() {
   );
 }
 
-/* ─── AD PARTNER VIEW ──────────────────────────────────────────────────── */
-function AdPartnerView({ onBack }) {
+/* ─── AD PARTNER VIEW (with real signup form) ──────────────────────────── */
+const ADPARTNER_TYPES = [
+  "Curated promotion (our slotting engine boosts your beat)",
+  "Event PaaS (V2 — single-event sponsorship)",
+  "Both — let's talk",
+];
+
+function AdPartnerView({ onBack, onGoto }) {
+  const [showForm, setShowForm] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [form, setForm] = useState({
+    publication: "",
+    contact_name: "",
+    email: "",
+    role: "",
+    website: "",
+    rss_url: "",
+    sports: [],
+    partnership_type: ADPARTNER_TYPES[0],
+    message: "",
+    consent: false,
+  });
+
+  const setField = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const toggleSport = (s) => setForm((f) => ({
+    ...f,
+    sports: f.sports.includes(s) ? f.sports.filter((x) => x !== s) : [...f.sports, s],
+  }));
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    if (!form.consent) { setError("Please acknowledge the Privacy & Terms before submitting."); return; }
+    if (!form.publication.trim() || !form.contact_name.trim() || !form.email.trim()) {
+      setError("Publication, your name, and email are required."); return;
+    }
+    setSubmitting(true);
+    try {
+      const { consent, ...payload } = form;
+      await axios.post(`${API}/adpartner/apply`, payload);
+      setSubmitted(true);
+    } catch (err) {
+      setError(err?.response?.data?.detail || "Something went wrong. Please try again or email us directly.");
+    } finally { setSubmitting(false); }
+  };
+
   return (
     <div className="partners" data-testid="adpartner-view">
       <button className="partners-back" onClick={onBack} data-testid="partners-back-btn">← Back to the front page</button>
       <header className="partners-hero">
         <div className="kicker">For publishers, leagues, sponsors & event organisers</div>
         <h1>Become an AdPartner.</h1>
-        <p>WSD is the menu, not the kitchen. We curate global sports headlines and send readers straight to your page, full publication, no rewrites, no reframes. Three reasons to plug in.</p>
+        <p>
+          WSD is the menu, not the kitchen. We surface and lift your headlines — we never rewrite them, never reframe
+          your page in an iframe, never strip your ad inventory. Every click sends a reader straight to your publication,
+          full page, exactly as you published it. Three reasons to partner up.
+        </p>
       </header>
+
       <div className="pillars">
         <article className="pillar" data-testid="pillar-traffic">
           <div className="pillar-num">01</div>
-          <h3>Your ad revenue stays with you</h3>
-          <p>Every WSD click opens your article on your domain in a new tab, presented exactly as you published it. We never reframe, never rehost, never paywall-bypass.</p>
+          <h3>Your traffic. Your ad revenue. Your IP.</h3>
+          <p>
+            We pull only the title, image and link from your RSS feed — never the article body. Every click opens your
+            site in a new tab, your ads, your subscribers, your relationship with the fan. WSD lifts your visibility;
+            you keep the economics.
+          </p>
         </article>
         <article className="pillar" data-testid="pillar-promote">
           <div className="pillar-num">02</div>
           <h3>Programmatic promotion of your beat</h3>
-          <p>Want your trail-running coverage, local football desk or a specific exclusive boosted? Our slotting engine lets AdPartners promote articles or whole publications by sport, region, event or keyword.</p>
+          <p>
+            Got a trail-running desk, a local football column or a deep-dive series the algorithms keep burying? Our
+            slotting engine surfaces AdPartner content by sport, region, event or keyword — without re-titling it.
+          </p>
         </article>
         <article className="pillar" data-testid="pillar-paas">
           <div className="pillar-num">03</div>
           <h3>Event-driven PaaS (V2 — coming)</h3>
-          <p>For niche sports & event organisers: pre-event banners, live-stream embeds during competition, post-event analytics, exclusive podcast and athlete content.</p>
+          <p>
+            For niche sports and event organisers: pre-event banners, live-stream embeds during competition, post-event
+            analytics, exclusive podcast and athlete content. We turn under-viewed events into measurable economic
+            engines — built around your IP, not on top of it.
+          </p>
         </article>
       </div>
-      <section className="partners-cta">
-        <h3>Bring your sport to the front page.</h3>
-        <p>Email <a href="mailto:WSD.AdPartner@worldsportdaily.com" className="adp-email"><strong>WSD</strong><span className="adp-dot">·</span><strong>AdPartner</strong>@worldsportdaily.com</a> with your publication, RSS feed, or event series — we'll be in touch within 48 hours.</p>
-      </section>
+
+      {!showForm && !submitted && (
+        <section className="partners-cta" data-testid="partners-cta">
+          <h3>Bring your sport to the front page.</h3>
+          <p>Tell us about your publication or event — we'll be in touch within 48 hours.</p>
+          <button className="cta-btn" onClick={() => setShowForm(true)} data-testid="open-form-btn">Start an application</button>
+          <p className="cta-or">or email <a href="mailto:WSD.AdPartner@worldsportdaily.com" className="adp-email"><strong>WSD</strong><span className="adp-dot">·</span><strong>AdPartner</strong>@worldsportdaily.com</a></p>
+        </section>
+      )}
+
+      {showForm && !submitted && (
+        <form className="adp-form" onSubmit={onSubmit} data-testid="adpartner-form">
+          <h3>AdPartner Application</h3>
+          <p className="adp-intro">
+            We're selective. We onboard partners whose content is original, properly attributed, and whose feeds we can
+            surface without modification. Tell us about you.
+          </p>
+          <div className="adp-grid">
+            <label>Publication / organisation *
+              <input type="text" value={form.publication} onChange={(e) => setField("publication", e.target.value)} required data-testid="form-publication" />
+            </label>
+            <label>Your name *
+              <input type="text" value={form.contact_name} onChange={(e) => setField("contact_name", e.target.value)} required data-testid="form-contact" />
+            </label>
+            <label>Email *
+              <input type="email" value={form.email} onChange={(e) => setField("email", e.target.value)} required data-testid="form-email" />
+            </label>
+            <label>Role
+              <input type="text" placeholder="Editor, Publisher, Sponsor lead…" value={form.role} onChange={(e) => setField("role", e.target.value)} data-testid="form-role" />
+            </label>
+            <label>Website
+              <input type="url" placeholder="https://…" value={form.website} onChange={(e) => setField("website", e.target.value)} data-testid="form-website" />
+            </label>
+            <label>RSS feed URL
+              <input type="url" placeholder="https://yoursite.com/rss" value={form.rss_url} onChange={(e) => setField("rss_url", e.target.value)} data-testid="form-rss" />
+            </label>
+          </div>
+
+          <fieldset className="adp-sports">
+            <legend>Sports you cover (pick any)</legend>
+            <div className="adp-sport-chips">
+              {SPORTS.filter((s) => s.id !== "all").map((s) => (
+                <button
+                  type="button"
+                  key={s.id}
+                  className={`adp-chip${form.sports.includes(s.label) ? " on" : ""}`}
+                  onClick={() => toggleSport(s.label)}
+                  data-testid={`form-sport-${s.id}`}
+                >{s.label}</button>
+              ))}
+            </div>
+          </fieldset>
+
+          <label>Partnership interest
+            <select value={form.partnership_type} onChange={(e) => setField("partnership_type", e.target.value)} data-testid="form-type">
+              {ADPARTNER_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </label>
+
+          <label>Anything else we should know?
+            <textarea rows="4" value={form.message} onChange={(e) => setField("message", e.target.value)} placeholder="Frequency, audience size, exclusive event you'd want to feature, anything." data-testid="form-message" />
+          </label>
+
+          <label className="adp-consent">
+            <input type="checkbox" checked={form.consent} onChange={(e) => setField("consent", e.target.checked)} data-testid="form-consent" />
+            <span>
+              I've read and agree to the WSD <button type="button" className="adp-inline-link" onClick={() => onGoto("privacy")} data-testid="form-link-privacy">Privacy Policy</button> and <button type="button" className="adp-inline-link" onClick={() => onGoto("terms")} data-testid="form-link-terms">Terms of Service</button>, and I confirm I am authorised to share my publication's RSS feed.
+            </span>
+          </label>
+
+          {error && <div className="adp-error" data-testid="form-error">{error}</div>}
+
+          <div className="adp-actions">
+            <button type="button" className="cta-btn ghost" onClick={() => setShowForm(false)} data-testid="form-cancel">Cancel</button>
+            <button type="submit" className="cta-btn" disabled={submitting} data-testid="form-submit">
+              {submitting ? "Sending…" : "Submit application"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {submitted && (
+        <section className="partners-cta" data-testid="partners-success">
+          <h3>Got it — thank you.</h3>
+          <p>Your application is in. We'll review it and reply from <strong>WSD.AdPartner@worldsportdaily.com</strong> within 48 hours.</p>
+          <button className="cta-btn" onClick={onBack} data-testid="success-back">Back to the front page</button>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/* ─── PRIVACY POLICY ──────────────────────────────────────────────────── */
+function PrivacyView({ onBack }) {
+  return (
+    <div className="partners legal" data-testid="privacy-view">
+      <button className="partners-back" onClick={onBack} data-testid="privacy-back-btn">← Back to the front page</button>
+      <header className="partners-hero">
+        <div className="kicker">Last updated · {new Date().toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}</div>
+        <h1>Privacy Policy</h1>
+        <p>
+          World Sports Daily ("WSD", "we") is a sports news aggregator. We surface and lift publisher headlines —
+          we never rehost article bodies, never reframe pages in iframes, and never collect data on you while you're
+          reading on a publisher's site. This policy explains what we do collect on <em>our</em> site, and why.
+        </p>
+      </header>
+
+      <article className="legal-body">
+        <h2>1. What we collect</h2>
+        <p>WSD intentionally collects very little.</p>
+        <ul>
+          <li><strong>Anonymous click counts.</strong> When you click a headline, we record the article ID and a one-day hashed visitor token (derived from your IP + the current calendar day). We use this to power the "Most Visited 24h" rail and to give AdPartners aggregate, non-identifying interest signals. The token cannot be reversed into your IP and is discarded after the 24-hour window.</li>
+          <li><strong>AdPartner applications.</strong> If you submit our AdPartner form, we store the details you give us (publication, name, email, RSS URL, sports covered, your message) along with the submission timestamp and your IP at the time of submission, solely to respond to your application.</li>
+          <li><strong>Standard server logs.</strong> Like every website, our servers automatically log IP addresses, user-agent strings and timestamps for security and abuse-prevention. These are rotated regularly.</li>
+        </ul>
+
+        <h2>2. What we don't collect</h2>
+        <ul>
+          <li>We do not require accounts; there is no signup, no login, no personal profile.</li>
+          <li>We do not track your reading on publisher sites — once you click a headline, you leave WSD entirely, in a new browser tab, on the publisher's domain.</li>
+          <li>We do not reproduce article bodies, paywalled content, or images we are not licensed to display. We surface what publishers explicitly make available via their RSS feeds (title + image + link).</li>
+        </ul>
+
+        <h2>3. Cookies & similar technologies</h2>
+        <p>
+          WSD itself uses no first-party tracking cookies. When we display advertising via Google Ads or Microsoft
+          Advertising (when these are wired up), those networks may set their own cookies for ad personalisation and
+          measurement, governed by their own privacy policies (see
+          <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer"> Google's policy</a>
+          and <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">Microsoft's statement</a>).
+          We will display a clear cookie-consent banner before any third-party ad cookies are set in jurisdictions that require it (EU/UK/EEA, California, and similar).
+        </p>
+
+        <h2>4. Third parties we work with</h2>
+        <ul>
+          <li><strong>Publishers</strong> — we surface their feeds with attribution and link back; no reframing.</li>
+          <li><strong>Ad networks (Google, Microsoft)</strong> — when enabled, they serve ads in our 728×90 / 300×250 / 970×250 slots.</li>
+          <li><strong>Score providers</strong> — TheSportsDB powers the live-score ticker; we send no personal data to them.</li>
+          <li><strong>Hosting</strong> — the site runs on Emergent's managed cloud infrastructure.</li>
+        </ul>
+
+        <h2>5. Your rights</h2>
+        <p>
+          If you've submitted an AdPartner application, you may request a copy or deletion of your record at any time by
+          emailing <a href="mailto:WSD.AdPartner@worldsportdaily.com">WSD.AdPartner@worldsportdaily.com</a>. We'll
+          confirm and act within 30 days.
+        </p>
+        <p>
+          Residents of the EU/UK/EEA (GDPR) and California (CCPA) have additional statutory rights of access, correction,
+          deletion, portability, and opt-out of "sale" of personal information. WSD does not sell personal information.
+        </p>
+
+        <h2>6. Children</h2>
+        <p>WSD is not directed to children under 13. We do not knowingly collect personal information from anyone under 13.</p>
+
+        <h2>7. Changes</h2>
+        <p>If we change this policy materially, we'll bump the "Last updated" date at the top and surface a notice on the front page for at least 30 days.</p>
+
+        <h2>8. Contact</h2>
+        <p>Privacy questions: <a href="mailto:WSD.AdPartner@worldsportdaily.com">WSD.AdPartner@worldsportdaily.com</a></p>
+      </article>
+    </div>
+  );
+}
+
+/* ─── TERMS OF SERVICE ────────────────────────────────────────────────── */
+function TermsView({ onBack }) {
+  return (
+    <div className="partners legal" data-testid="terms-view">
+      <button className="partners-back" onClick={onBack} data-testid="terms-back-btn">← Back to the front page</button>
+      <header className="partners-hero">
+        <div className="kicker">Last updated · {new Date().toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}</div>
+        <h1>Terms of Service</h1>
+        <p>
+          Plain-English terms. By using World Sports Daily ("WSD") you agree to the points below.
+        </p>
+      </header>
+
+      <article className="legal-body">
+        <h2>1. What WSD is</h2>
+        <p>
+          WSD is a free, public, read-only <em>aggregator</em> of sports headlines. We display titles, source attribution,
+          a thumbnail image and a link sourced from publishers' own RSS feeds. WSD is the menu — the publishers are the
+          kitchen.
+        </p>
+
+        <h2>2. How we treat publishers and authors</h2>
+        <ul>
+          <li>We <strong>never</strong> reproduce article bodies. We surface the title and the link only.</li>
+          <li>We <strong>never</strong> reframe a publisher's page inside WSD. Every click opens the publisher's own page in a new browser tab.</li>
+          <li>We do not strip, hide or replace publisher advertising, paywalls, or subscription gates.</li>
+          <li>We do not rewrite headlines for clicks. We display them as the publisher wrote them.</li>
+          <li>We honour robots.txt, RSS terms-of-use, and any explicit takedown request. Publishers can email <a href="mailto:WSD.AdPartner@worldsportdaily.com">WSD.AdPartner@worldsportdaily.com</a> to be removed from our feed list within 48 hours.</li>
+        </ul>
+
+        <h2>3. Intellectual property</h2>
+        <p>
+          Headlines, article content, images and trademarks remain the property of the original publishers and rights
+          holders. WSD claims no ownership over publisher content. The WSD name, logo, code and editorial selection of
+          which feeds to include are © World Sports Daily.
+        </p>
+
+        <h2>4. Acceptable use</h2>
+        <p>You agree not to:</p>
+        <ul>
+          <li>Scrape, mirror, or systematically download WSD or our underlying API beyond reasonable human use.</li>
+          <li>Use WSD to bypass any publisher's paywall, subscription or geographic restriction.</li>
+          <li>Interfere with the service, attempt unauthorized access, or submit fraudulent AdPartner applications.</li>
+        </ul>
+
+        <h2>5. No editorial endorsement</h2>
+        <p>
+          Inclusion of a headline on WSD is not an endorsement of its content, accuracy, or the publisher's views.
+          Readers should rely on the original publisher for the full story and corrections.
+        </p>
+
+        <h2>6. AdPartner applications</h2>
+        <p>
+          Submitting an AdPartner application does not create a contract. We respond to all applications, but acceptance
+          is at WSD's editorial discretion. If accepted, a separate AdPartner Agreement will govern the relationship.
+        </p>
+
+        <h2>7. No warranty</h2>
+        <p>
+          WSD is provided "as is". We do our best to keep the feed fresh and the links accurate, but we make no warranty
+          that the service will be uninterrupted, error-free, or that any specific headline will be available at any given
+          moment. Live scores are sourced from third parties and may lag or be unavailable.
+        </p>
+
+        <h2>8. Limitation of liability</h2>
+        <p>
+          To the maximum extent permitted by law, WSD is not liable for any indirect, incidental, special or consequential
+          damages arising from your use of the site, links to third-party publishers, or third-party advertising.
+        </p>
+
+        <h2>9. Changes</h2>
+        <p>We may update these terms. Material changes get a 30-day notice on the front page and a new "Last updated" date.</p>
+
+        <h2>10. Contact</h2>
+        <p>Legal & takedown: <a href="mailto:WSD.AdPartner@worldsportdaily.com">WSD.AdPartner@worldsportdaily.com</a></p>
+      </article>
     </div>
   );
 }
@@ -448,7 +747,11 @@ function App() {
         </header>
 
         {view === "adpartner" ? (
-          <AdPartnerView onBack={() => setView("home")} />
+          <AdPartnerView onBack={() => setView("home")} onGoto={(v) => setView(v)} />
+        ) : view === "privacy" ? (
+          <PrivacyView onBack={() => setView("home")} />
+        ) : view === "terms" ? (
+          <TermsView onBack={() => setView("home")} />
         ) : (
           <>
             {activeSport === "all" && (
@@ -501,7 +804,16 @@ function App() {
         )}
 
         <footer className="foot" data-testid="footer">
-          <span>© World Sports Daily — Aggregated from public RSS, links open on the publisher's own page.</span>
+          <div className="foot-left">
+            <div>© World Sports Daily — We surface and lift publisher headlines. Every click opens the source publication, full page, as published.</div>
+            <div className="foot-legal">
+              <button className="foot-link" onClick={() => setView("privacy")} data-testid="footer-privacy">Privacy Policy</button>
+              <span aria-hidden="true">·</span>
+              <button className="foot-link" onClick={() => setView("terms")} data-testid="footer-terms">Terms of Service</button>
+              <span aria-hidden="true">·</span>
+              <button className="foot-link" onClick={() => setView("adpartner")} data-testid="footer-adpartner">AdPartners</button>
+            </div>
+          </div>
           <div style={{ display: "flex", gap: 10 }}>
             <button className="refresh-btn" onClick={() => setView(view === "adpartner" ? "home" : "adpartner")} data-testid="adpartner-link">
               {view === "adpartner" ? "Back to front page" : "Become an AdPartner"}

@@ -1,0 +1,37 @@
+{
+  "summary": "Iter 5 full backend + frontend regression: Privacy + Terms + real AdPartner application form. 29/29 pytest cases PASS (22 carry-over + 7 new adpartner cases). All 14 frontend spec items PASS via Playwright. Backend POST /api/adpartner/apply returns {ok:true,id:<uuid>} on valid payload (verified persistence: doc with keys [publication, contact_name, email, role, website, rss_url, sports, partnership_type, message, id, submitted_at, ip, status] inserted into adpartner_applications). Invalid email ('badmail') -> 400 'Invalid email address'. Missing required fields (publication/contact_name/email or empty publication) -> 422 FastAPI validation. All news/scores/categories endpoints still green. Footer shows three buttons [footer-privacy|footer-terms|footer-adpartner] — each opens its respective view with masthead retained. Privacy H1='Privacy Policy', contains no-rehosting/reframing language, lists anonymous clicks + AdPartner applications + standard server logs, and a working mailto: link to WSD.AdPartner@worldsportdaily.com. Terms H1='Terms of Service', contains the menu/kitchen positioning AND the 'never reproduce article bodies / never reframe / robots.txt' bullet block. AdPartner form: open-form-btn reveals adpartner-form with all required fields (publication/contact/email/role/website/rss/type/message/consent + sport chips for soccer & trail). Submit-without-consent -> 'Please acknowledge the Privacy & Terms before submitting.' Submit with invalid email -> backend's 'Invalid email address' surfaced verbatim. Inline form-link-privacy and form-link-terms navigate correctly. Valid submission (TEST_UI_Trail Beat Magazine, TEST_UI Sam Reporter, TEST_UI_sam@trailbeat.example, soccer+trail chips, consent checked) shows partners-success with 'Got it — thank you.' message. Zero unexpected console errors across all flows.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_wsd_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Cleanup (non-blocking, carry-over): App.js now ~830 lines — split into /components/{SportsReel,TopGlobeSection,NewsColumn,AdSlot,GTWSPanel,AdPartnerView,PrivacyView,TermsView}.jsx before crossing the 1000-line threshold.",
+    "Cleanup (non-blocking, carry-over): BreakingStrip / FeaturedTwoUp + their useMemo'd `breaking` and `featured` are dead code in App.js (lines 224-228, 726-727) — eslint-disable comments are present but the dead code remains.",
+    "Backend (non-blocking): _EMAIL_RE is intentionally permissive but allows e.g. 'a@b.c' — acceptable for an application form, just be aware no DNS validation is done.",
+    "Optional UX: the consent label uses two <button type='button'> inside a <label> which is valid HTML but means clicking the inline Privacy/Terms text actually navigates away, losing in-progress form input (no draft save). Not a bug, but worth noting for UX."
+  ],
+  "critical_code_review_comments": [
+    "server.py: AdPartnerApplication model uses sensible Field(min_length=1) for required fields so empty strings are rejected at 422 — verified. Good.",
+    "server.py: _EMAIL_RE = r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$' is consistent with the spec's 'permissive but rejects badmail' requirement.",
+    "server.py: doc includes ip + submitted_at + status='new' — matches the Privacy Policy disclosure verbatim, which is the right ethical/legal posture.",
+    "App.js AdPartnerView: strips `consent` from payload before axios.post (line 371) — good, the backend model doesn't accept it and FastAPI would ignore it anyway but this is cleaner.",
+    "App.js: error surfacing uses err?.response?.data?.detail || fallback — correctly displays backend's 'Invalid email address' detail field.",
+    "App.js: PrivacyView/TermsView are pure presentational, no API calls — good, they will work offline.",
+    "Carry-over MOCKED items still mocked: AdSlot (no Google/Microsoft ad tags), GTWS calendar/athletes (static), live scores fallback when SportsDB empty."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_wsd_api.py (added 7 adpartner test cases)"
+  ],
+  "success_rate": {"backend": "100% (29/29 pytest cases)", "frontend": "100% (14/14 spec items)"},
+  "test_credentials": "N/A — public read-only site, AdPartner form is open submission",
+  "seed_data_creation": "Test fixtures inserted via pytest: 3 docs prefixed with TEST_ in adpartner_applications + 1 doc from UI Playwright valid-submission test (TEST_UI_Trail Beat Magazine). Recommend periodic cleanup query: db.adpartner_applications.deleteMany({publication: /^TEST_/}).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iter 5 fully verified end-to-end. Backend regression suite at /app/backend/tests/test_wsd_api.py is now 29 cases (added: test_adpartner_apply_valid, _minimal_required_only, _invalid_email, _missing_publication, _missing_contact_name, _missing_email, _empty_publication_rejected). All previous iter 1-4 features still green. Single console error of 'Failed to load resource: 400' during testing is INTENTIONAL — caused by the negative-path invalid-email submission test that asserts backend correctly returns 400. AdSlot/GTWS/Live-scores-fallback remain acknowledged MOCKED items."
+}

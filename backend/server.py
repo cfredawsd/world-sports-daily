@@ -276,6 +276,21 @@ class ClickIn(BaseModel):
     article_id: str
 
 
+class AdPartnerApplication(BaseModel):
+    publication: str = Field(min_length=1, max_length=200)
+    contact_name: str = Field(min_length=1, max_length=120)
+    email: str = Field(min_length=3, max_length=200)
+    role: Optional[str] = Field(default=None, max_length=120)
+    website: Optional[str] = Field(default=None, max_length=300)
+    rss_url: Optional[str] = Field(default=None, max_length=300)
+    sports: List[str] = Field(default_factory=list)
+    partnership_type: Optional[str] = Field(default=None, max_length=80)
+    message: Optional[str] = Field(default=None, max_length=2000)
+
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
 @api_router.post("/news/click")
 async def register_click(payload: ClickIn, request: Request):
     if not await db.articles.find_one({"id": payload.article_id}, {"_id": 0, "id": 1}):
@@ -297,6 +312,20 @@ async def register_click(payload: ClickIn, request: Request):
 async def manual_refresh():
     total = await refresh_all_feeds()
     return {"ok": True, "upserted": total}
+
+
+@api_router.post("/adpartner/apply")
+async def submit_adpartner_application(payload: AdPartnerApplication, request: Request):
+    if not _EMAIL_RE.match(payload.email):
+        raise HTTPException(400, "Invalid email address")
+    doc = payload.model_dump()
+    doc["id"] = str(uuid.uuid4())
+    doc["submitted_at"] = datetime.now(timezone.utc).isoformat()
+    doc["ip"] = request.client.host if request.client else "unknown"
+    doc["status"] = "new"
+    await db.adpartner_applications.insert_one(doc)
+    logger.info("AdPartner application: %s (%s)", payload.publication, payload.email)
+    return {"ok": True, "id": doc["id"]}
 
 
 @api_router.get("/categories")
@@ -376,6 +405,7 @@ async def on_startup():
     await db.articles.create_index([("category", 1), ("published_at", -1)])
     await db.clicks.create_index("article_id")
     await db.clicks.create_index("ts")
+    await db.adpartner_applications.create_index("submitted_at")
 
     count = await db.articles.count_documents({})
     if count == 0:

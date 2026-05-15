@@ -1211,3 +1211,206 @@ a {
     filter: saturate(1.05) contrast(1.05);
     transition: filter 0.18s ease;
 }
+
+/* ─── AdPartner form + Legal views ─────────────────────────────────────── */
+.cta-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-family: "DM Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.15s ease;
+}
+.cta-btn:hover { background: var(--signal); transform: translateY(-1px); }
+.cta-btn:disabled { opacity: 0.6; cursor: wait; }
+.cta-btn.ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+}
+.cta-btn.ghost:hover { background: var(--ink); color: var(--paper); }
+.cta-or { margin-top: 14px; font-size: 13px; color: #d6d3cc; }
+.cta-or .adp-email strong { color: var(--lane); }
+
+.adp-form {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.1);
+    border-left: 4px solid var(--signal);
+    padding: 28px;
+    margin-top: 24px;
+    max-width: 880px;
+}
+.adp-form h3 {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.04em;
+    margin: 0 0 6px;
+}
+.adp-intro { color: #3d3d40; font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
+.adp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 18px;
+    margin-bottom: 16px;
+}
+@media (max-width: 680px) { .adp-grid { grid-template-columns: 1fr; } }
+.adp-form label {
+    display: flex;
+    flex-direction: column;
+    font-family: "DM Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: #3d3d40;
+    text-transform: uppercase;
+    gap: 6px;
+}
+.adp-form input,
+.adp-form textarea,
+.adp-form select {
+    font-family: "Newsreader", serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid rgba(0,0,0,0.18);
+    padding: 9px 12px;
+    border-radius: 2px;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.adp-form input:focus,
+.adp-form textarea:focus,
+.adp-form select:focus {
+    outline: none;
+    border-color: var(--signal);
+    background: #fff;
+}
+
+.adp-sports {
+    border: none;
+    padding: 0;
+    margin: 8px 0 14px;
+}
+.adp-sports legend {
+    font-family: "DM Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: #3d3d40;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding: 0;
+}
+.adp-sport-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.adp-chip {
+    background: transparent;
+    border: 1px solid rgba(0,0,0,0.25);
+    color: var(--ink);
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.adp-chip:hover { border-color: var(--ink); background: rgba(0,0,0,0.04); }
+.adp-chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.adp-consent {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 4px;
+    font-family: "Newsreader", serif !important;
+    font-size: 13px !important;
+    color: #2a2a2c !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    line-height: 1.45;
+}
+.adp-consent input[type="checkbox"] {
+    margin-top: 3px;
+    accent-color: var(--signal);
+    width: 16px;
+    height: 16px;
+}
+.adp-inline-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--signal);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+}
+
+.adp-error {
+    background: #fff4f3;
+    border-left: 3px solid var(--signal);
+    color: #8a1a14;
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+.adp-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* ─── Legal pages ─────────────────────────────────────────────────────── */
+.legal .partners-hero h1 { font-size: clamp(32px, 4vw, 52px); }
+.legal-body { max-width: 760px; margin-top: 10px; }
+.legal-body h2 {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    margin: 28px 0 8px;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 4px;
+}
+.legal-body p, .legal-body li {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #2a2a2c;
+}
+.legal-body ul { padding-left: 22px; margin: 8px 0 14px; }
+.legal-body li { margin-bottom: 6px; }
+.legal-body a { color: var(--signal); text-decoration: underline; }
+
+/* ─── Footer legal links ──────────────────────────────────────────────── */
+.foot { align-items: flex-start; }
+.foot-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 70%;
+}
+.foot-legal {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.foot-link {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: "DM Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 0;
+}
+.foot-link:hover { color: var(--signal); text-decoration: underline; }

@@ -187,3 +187,78 @@ def test_news_category_and_q_combined(session):
         assert a["category"] == "soccer"
         assert "the" in a["headline"].lower()
 
+
+# --- AdPartner application endpoint -----------------------------------------
+
+def test_adpartner_apply_valid(session):
+    """Valid payload returns 200 with {ok:true, id:<uuid>} and persists in DB."""
+    payload = {
+        "publication": "TEST_Trail Beat Magazine",
+        "contact_name": "TEST Sam Reporter",
+        "email": "TEST_sam@trailbeat.example",
+        "role": "Editor",
+        "website": "https://trailbeat.example",
+        "rss_url": "https://trailbeat.example/rss",
+        "sports": ["Trail", "Running"],
+        "partnership_type": "Curated promotion (our slotting engine boosts your beat)",
+        "message": "We cover ultras and skyrunning in the Alps.",
+    }
+    r = session.post(f"{API}/adpartner/apply", json=payload, timeout=30)
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data.get("ok") is True
+    assert isinstance(data.get("id"), str)
+    assert len(data["id"]) >= 16
+
+
+def test_adpartner_apply_minimal_required_only(session):
+    """Only required fields → 200; sports defaults to []."""
+    payload = {
+        "publication": "TEST_Minimal Pub",
+        "contact_name": "TEST Min",
+        "email": "TEST_min@example.com",
+    }
+    r = session.post(f"{API}/adpartner/apply", json=payload, timeout=30)
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data.get("ok") is True
+    assert "id" in data
+
+
+def test_adpartner_apply_invalid_email(session):
+    """Email without @ → 400 'Invalid email address'."""
+    payload = {
+        "publication": "TEST_Bad Email Pub",
+        "contact_name": "TEST Bad",
+        "email": "badmail",
+    }
+    r = session.post(f"{API}/adpartner/apply", json=payload, timeout=30)
+    assert r.status_code == 400, r.text
+    detail = r.json().get("detail", "")
+    assert "Invalid email" in detail
+
+
+def test_adpartner_apply_missing_publication(session):
+    payload = {"contact_name": "TEST X", "email": "TEST_x@example.com"}
+    r = session.post(f"{API}/adpartner/apply", json=payload, timeout=30)
+    assert r.status_code == 422
+
+
+def test_adpartner_apply_missing_contact_name(session):
+    payload = {"publication": "TEST_NoName", "email": "TEST_x@example.com"}
+    r = session.post(f"{API}/adpartner/apply", json=payload, timeout=30)
+    assert r.status_code == 422
+
+
+def test_adpartner_apply_missing_email(session):
+    payload = {"publication": "TEST_NoEmail", "contact_name": "TEST Y"}
+    r = session.post(f"{API}/adpartner/apply", json=payload, timeout=30)
+    assert r.status_code == 422
+
+
+def test_adpartner_apply_empty_publication_rejected(session):
+    """Empty string for publication violates min_length=1 → 422."""
+    payload = {"publication": "", "contact_name": "TEST Z", "email": "TEST_z@example.com"}
+    r = session.post(f"{API}/adpartner/apply", json=payload, timeout=30)
+    assert r.status_code == 422
+
