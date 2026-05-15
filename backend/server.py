@@ -50,28 +50,99 @@ RSS_SOURCES: List[dict] = [
     {"name": "ESPN NFL", "url": "https://www.espn.com/espn/rss/nfl/news", "category": "football", "tag": "NFL"},
     {"name": "CBS NFL", "url": "https://www.cbssports.com/rss/headlines/nfl/", "category": "football", "tag": "NFL"},
     {"name": "Yahoo NFL", "url": "https://sports.yahoo.com/nfl/rss.xml", "category": "football", "tag": "NFL"},
+    {"name": "Bleacher Report NFL", "url": "https://bleacherreport.com/articles/feed?tag_id=18", "category": "football", "tag": "NFL"},
+    {"name": "NFL.com", "url": "https://www.nfl.com/feeds/atomheadlines.xml", "category": "football", "tag": "NFL"},
     # Basketball
     {"name": "ESPN NBA", "url": "https://www.espn.com/espn/rss/nba/news", "category": "basketball", "tag": "NBA"},
     {"name": "CBS NBA", "url": "https://www.cbssports.com/rss/headlines/nba/", "category": "basketball", "tag": "NBA"},
     {"name": "Yahoo NBA", "url": "https://sports.yahoo.com/nba/rss.xml", "category": "basketball", "tag": "NBA"},
+    {"name": "NBA.com", "url": "https://www.nba.com/rss/nba_rss.xml", "category": "basketball", "tag": "NBA"},
+    {"name": "Bleacher Report NBA", "url": "https://bleacherreport.com/articles/feed?tag_id=19", "category": "basketball", "tag": "NBA"},
     # Soccer
     {"name": "BBC Football", "url": "http://feeds.bbci.co.uk/sport/football/rss.xml", "category": "soccer", "tag": "Football"},
     {"name": "Guardian Football", "url": "https://www.theguardian.com/football/rss", "category": "soccer", "tag": "Football"},
     {"name": "ESPN Soccer", "url": "https://www.espn.com/espn/rss/soccer/news", "category": "soccer", "tag": "Soccer"},
     {"name": "Sky Sports Football", "url": "https://www.skysports.com/rss/12040", "category": "soccer", "tag": "Premier League"},
+    # Tennis
+    {"name": "Tennis.com", "url": "https://www.tennis.com/rss.xml", "category": "tennis", "tag": "Tennis"},
+    {"name": "ESPN Tennis", "url": "https://www.espn.com/espn/rss/tennis/news", "category": "tennis", "tag": "Tennis"},
+    {"name": "BBC Tennis", "url": "http://feeds.bbci.co.uk/sport/tennis/rss.xml", "category": "tennis", "tag": "Tennis"},
+    # Volleyball
+    {"name": "FIVB", "url": "https://www.fivb.com/rss", "category": "volleyball", "tag": "FIVB"},
+    {"name": "Volleyball World", "url": "https://en.volleyballworld.com/rss", "category": "volleyball", "tag": "Volleyball"},
+    {"name": "Volleyball Magazine", "url": "https://www.volleyballmag.com/feed/", "category": "volleyball", "tag": "Volleyball"},
+    # Table Tennis
+    {"name": "Table Tennis Daily", "url": "https://www.tabletennisdaily.com/feed/", "category": "tabletennis", "tag": "Table Tennis"},
+    {"name": "ITTF", "url": "https://www.ittf.com/feed/", "category": "tabletennis", "tag": "ITTF"},
+    # Rugby
+    {"name": "RugbyPass", "url": "https://www.rugbypass.com/news/feed/", "category": "rugby", "tag": "Rugby"},
+    {"name": "BBC Rugby Union", "url": "http://feeds.bbci.co.uk/sport/rugby-union/rss.xml", "category": "rugby", "tag": "Rugby Union"},
+    {"name": "Guardian Rugby", "url": "https://www.theguardian.com/sport/rugby-union/rss", "category": "rugby", "tag": "Rugby Union"},
+    # Golf
+    {"name": "Golf Digest", "url": "https://www.golfdigest.com/feed/rss/all", "category": "golf", "tag": "Golf"},
+    {"name": "BBC Golf", "url": "http://feeds.bbci.co.uk/sport/golf/rss.xml", "category": "golf", "tag": "Golf"},
+    {"name": "Guardian Golf", "url": "https://www.theguardian.com/sport/golf/rss", "category": "golf", "tag": "Golf"},
+    {"name": "PGA Tour", "url": "https://www.pgatour.com/rss/news.xml", "category": "golf", "tag": "PGA Tour"},
+    # Badminton
+    {"name": "BWF", "url": "https://bwfbadminton.com/feed/", "category": "badminton", "tag": "BWF"},
+    # Boxing
+    {"name": "Boxing Scene", "url": "https://www.boxingscene.com/rss/news.xml", "category": "boxing", "tag": "Boxing"},
+    {"name": "The Ring Magazine", "url": "https://www.ringtv.com/feed/", "category": "boxing", "tag": "Boxing"},
+    {"name": "BBC Boxing", "url": "http://feeds.bbci.co.uk/sport/boxing/rss.xml", "category": "boxing", "tag": "Boxing"},
     # Running
     {"name": "Runner's World", "url": "https://www.runnersworld.com/rss/all.xml/", "category": "running", "tag": "Running"},
     {"name": "Let's Run", "url": "https://www.letsrun.com/news/feed/", "category": "running", "tag": "Track & Field"},
+    {"name": "World Athletics", "url": "https://worldathletics.org/feeds/news", "category": "running", "tag": "Athletics"},
     # Trail / Ultra
     {"name": "iRunFar", "url": "https://www.irunfar.com/feed", "category": "trail", "tag": "Ultra"},
     {"name": "Trail Running Mag", "url": "https://trailrunnermag.com/feed", "category": "trail", "tag": "Trail"},
+    # Swimming
+    {"name": "SwimSwam", "url": "https://swimswam.com/feed/", "category": "swimming", "tag": "Swimming"},
+    {"name": "Swimming World", "url": "https://www.swimmingworldmagazine.com/news/feed/", "category": "swimming", "tag": "Swimming"},
+    # Cycling
+    {"name": "Cyclingnews", "url": "https://www.cyclingnews.com/rss/news/", "category": "cycling", "tag": "Cycling"},
+    {"name": "Velo (Outside)", "url": "https://velo.outsideonline.com/feed/", "category": "cycling", "tag": "Cycling"},
+    {"name": "Pro Cycling UK", "url": "https://procyclinguk.com/feed/", "category": "cycling", "tag": "Cycling"},
     # Motorsports
     {"name": "Autosport", "url": "https://www.autosport.com/rss/feed/f1", "category": "motorsports", "tag": "F1"},
     {"name": "ESPN F1", "url": "https://www.espn.com/espn/rss/rpm/news", "category": "motorsports", "tag": "Motorsports"},
+    {"name": "Motorsport.com", "url": "https://www.motorsport.com/rss/all/news/", "category": "motorsports", "tag": "Motorsport"},
+    {"name": "BBC F1", "url": "http://feeds.bbci.co.uk/sport/formula1/rss.xml", "category": "motorsports", "tag": "F1"},
+    # Wrestling
+    {"name": "Wrestling Inc", "url": "https://www.wrestlinginc.com/feed/", "category": "wrestling", "tag": "Wrestling"},
+    # MMA
+    {"name": "MMA Fighting", "url": "https://www.mmafighting.com/rss/index.xml", "category": "mma", "tag": "MMA"},
+    {"name": "Sherdog", "url": "https://www.sherdog.com/rss/news.xml", "category": "mma", "tag": "MMA"},
+    {"name": "BBC MMA", "url": "http://feeds.bbci.co.uk/sport/mixed-martial-arts/rss.xml", "category": "mma", "tag": "MMA"},
     # Esports
     {"name": "Dot Esports", "url": "https://dotesports.com/feed", "category": "esports", "tag": "Esports"},
     {"name": "ESPN Esports", "url": "https://www.espn.com/espn/rss/esports/news", "category": "esports", "tag": "Esports"},
-    # Niche / rising
+    {"name": "HLTV", "url": "https://www.hltv.org/rss/news", "category": "esports", "tag": "CS"},
+    {"name": "Liquipedia News", "url": "https://liquipedia.net/dota2/api.php?action=feedrecentchanges&namespace=0", "category": "esports", "tag": "Esports"},
+    # Handball
+    {"name": "IHF", "url": "https://www.ihf.info/rss.xml", "category": "handball", "tag": "Handball"},
+    {"name": "Eurohandball", "url": "https://www.eurohandball.com/en/rss/", "category": "handball", "tag": "EHF"},
+    # Gymnastics
+    {"name": "USA Gymnastics", "url": "https://usagym.org/PDFs/RSS/news.xml", "category": "gymnastics", "tag": "Gymnastics"},
+    {"name": "BBC Gymnastics", "url": "http://feeds.bbci.co.uk/sport/gymnastics/rss.xml", "category": "gymnastics", "tag": "Gymnastics"},
+    # Skiing / Snowboarding
+    {"name": "FIS Ski", "url": "https://www.fis-ski.com/DB/general/news-rss.html", "category": "skiing", "tag": "FIS"},
+    {"name": "Snowboarder", "url": "https://www.snowboarder.com/feed/", "category": "skiing", "tag": "Snowboard"},
+    {"name": "Ski Racing", "url": "https://www.skiracing.com/feed/", "category": "skiing", "tag": "Ski Racing"},
+    {"name": "Unofficial Networks", "url": "https://unofficialnetworks.com/feed/", "category": "skiing", "tag": "Ski/Snow"},
+    # Surfing
+    {"name": "World Surf League", "url": "https://www.worldsurfleague.com/news/rss", "category": "surfing", "tag": "WSL"},
+    {"name": "Surfline", "url": "https://www.surfline.com/surf-news/rss", "category": "surfing", "tag": "Surf"},
+    # Martial Arts
+    {"name": "World Taekwondo", "url": "https://www.worldtaekwondo.org/rss.xml", "category": "martial", "tag": "Taekwondo"},
+    {"name": "IJF Judo", "url": "https://www.ijf.org/rss", "category": "martial", "tag": "Judo"},
+    {"name": "BJJ Heroes", "url": "https://www.bjjheroes.com/feed", "category": "martial", "tag": "BJJ"},
+    # Drone Racing (new — surfaces in Esports tab via niche tag)
+    {"name": "MultiGP", "url": "https://www.multigp.com/feed/", "category": "esports", "tag": "Drone Racing"},
+    {"name": "Drone Racing League", "url": "https://thedroneracingleague.com/feed/", "category": "esports", "tag": "Drone Racing"},
+    # Xbox-driven Esports
+    {"name": "Halo Waypoint", "url": "https://www.halowaypoint.com/news/rss", "category": "esports", "tag": "Halo"},
+    # Niche / rising — catch-all global sports
     {"name": "BBC Sport (Other)", "url": "http://feeds.bbci.co.uk/sport/rss.xml", "category": "niche", "tag": "Global Sports"},
     {"name": "Guardian Sport", "url": "https://www.theguardian.com/sport/rss", "category": "niche", "tag": "Sport"},
 ]
@@ -85,10 +156,31 @@ FALLBACK_IMAGES = {
     "trail": "https://images.pexels.com/photos/2402770/pexels-photo-2402770.jpeg?auto=compress&cs=tinysrgb&w=800",
     "motorsports": "https://images.pexels.com/photos/1205062/pexels-photo-1205062.jpeg?auto=compress&cs=tinysrgb&w=800",
     "esports": "https://images.pexels.com/photos/907239/pexels-photo-907239.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "tennis": "https://images.pexels.com/photos/8224060/pexels-photo-8224060.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "volleyball": "https://images.pexels.com/photos/1263426/pexels-photo-1263426.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "tabletennis": "https://images.pexels.com/photos/976873/pexels-photo-976873.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "rugby": "https://images.pexels.com/photos/163452/rugby-pass-football-game-163452.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "golf": "https://images.pexels.com/photos/97830/pexels-photo-97830.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "badminton": "https://images.pexels.com/photos/8007403/pexels-photo-8007403.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "boxing": "https://images.pexels.com/photos/4761779/pexels-photo-4761779.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "swimming": "https://images.pexels.com/photos/1263348/pexels-photo-1263348.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "cycling": "https://images.pexels.com/photos/100582/pexels-photo-100582.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "wrestling": "https://images.pexels.com/photos/4761352/pexels-photo-4761352.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "mma": "https://images.pexels.com/photos/4761671/pexels-photo-4761671.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "handball": "https://images.pexels.com/photos/3076509/pexels-photo-3076509.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "gymnastics": "https://images.pexels.com/photos/3837781/pexels-photo-3837781.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "skiing": "https://images.pexels.com/photos/848612/pexels-photo-848612.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "surfing": "https://images.pexels.com/photos/390051/surfer-wave-sunset-the-indian-ocean-390051.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "martial": "https://images.pexels.com/photos/7045671/pexels-photo-7045671.jpeg?auto=compress&cs=tinysrgb&w=800",
     "niche": "https://images.pexels.com/photos/2402771/pexels-photo-2402771.jpeg?auto=compress&cs=tinysrgb&w=800",
 }
 
-CATEGORIES = ["football", "basketball", "soccer", "running", "trail", "motorsports", "esports", "niche"]
+CATEGORIES = [
+    "football", "basketball", "soccer", "running", "trail", "motorsports", "esports",
+    "tennis", "volleyball", "tabletennis", "rugby", "golf", "badminton", "boxing",
+    "swimming", "cycling", "wrestling", "mma", "handball", "gymnastics", "skiing",
+    "surfing", "martial", "niche",
+]
 
 
 class Article(BaseModel):
@@ -160,9 +252,12 @@ async def _fetch_feed(source: dict) -> List[dict]:
     """Fetch and parse a single feed in a thread (feedparser is sync)."""
     loop = asyncio.get_event_loop()
     try:
-        parsed = await loop.run_in_executor(None, lambda: feedparser.parse(source["url"]))
-    except Exception as exc:
-        logger.warning("Feed fetch failed %s: %s", source["url"], exc)
+        parsed = await asyncio.wait_for(
+            loop.run_in_executor(None, lambda: feedparser.parse(source["url"])),
+            timeout=10.0,
+        )
+    except (asyncio.TimeoutError, Exception) as exc:
+        logger.warning("Feed fetch failed/timeout %s: %s", source["url"], exc)
         return []
 
     items: List[dict] = []
