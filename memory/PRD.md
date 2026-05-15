@@ -1,10 +1,17 @@
 # World Sports Daily — PRD (living doc, last updated by E1 before user's GitHub setup)
 
 ## Status snapshot
-The MVP is functionally complete and tested. User is about to:
-1. Set up GitHub and push the codebase as their backup.
-2. Print the current UI and think through final V1 changes (will return with a marked-up screenshot).
-3. Specifically mentioned the **top banner area feels "a bit naked"** — they want to enrich it. (See "Pending design feedback" below.)
+The MVP is functionally complete and tested. User is about to set up GitHub and push the codebase as their backup.
+
+**Just completed (May 15 morning)**: Massive content-source expansion from 20 → 69 RSS sources, backend categories expanded from 8 → 24, and frontend SPORTS catalog updated so each sport now has its own dedicated `cat` (most no longer rely on keyword fallback). 944 articles ingested across 21 of 24 categories on first refresh. Added per-feed 10s timeout so unreachable feeds (e.g. nba.com timed out) don't hang the whole ingest. Added fallback hero images for every new category.
+
+**Empty categories awaiting better feeds (V1 backlog)**: `tabletennis`, `badminton`, `surfing` — the official sport-federation sites either don't expose RSS or block our request. These sport pages still render with an "empty state" message so users know we cover them.
+
+**Pending design feedback (next session)**: User said the **top banner area feels "a bit naked"** — they will return with a marked-up screenshot showing exactly what to add. Hold off on the masthead/banner area until that arrives.
+
+## Recent dialogue confirmed (process learnings)
+- Confirmed to user that nothing is lost between sessions — all code lives in `/app/`, all decisions live in this PRD. The headlines visually change every 20 min because RSS feeds refresh; the layout never changes.
+- User locking in now to do GitHub setup. After that, every code state will also live in their GitHub repo as off-platform insurance.
 
 ## Original problem
 User provided an HTML wireframe titled "World Sports Daily — The Front Page of Global Sports" and asked how to turn it into a dynamic site.
@@ -33,8 +40,9 @@ User provided an HTML wireframe titled "World Sports Daily — The Front Page of
 - Hosting: Emergent preview now; user has GoDaddy domain `worldsportsdaily.com` planned for production via Emergent Deploy + custom-domain link.
 
 ## Architecture
-- 20+ RSS sources mapped to 8 backend categories: football, basketball, soccer, running, trail, motorsports, esports, niche.
+- **69 RSS sources** mapped to **24 backend categories**: football, basketball, soccer, running, trail, motorsports, esports, tennis, volleyball, tabletennis, rugby, golf, badminton, boxing, swimming, cycling, wrestling, mma, handball, gymnastics, skiing, surfing, martial, niche.
 - APScheduler refreshes feeds every 20 min + manual `POST /api/news/refresh`.
+- **Per-feed 10s timeout** (added in this session) prevents unreachable feeds from blocking the batch.
 - Collections: `articles` (upserted by SHA-1 of URL), `clicks` (24h rolling), `adpartner_applications`.
 - Endpoints:
   - `GET /api/news?category=&q=&limit=` — `q` regex-escaped, case-insensitive substring on headline; `limit` clamped to 200.
@@ -44,6 +52,39 @@ User provided an HTML wireframe titled "World Sports Daily — The Front Page of
   - `GET /api/categories`
   - `GET /api/scores/live` — TheSportsDB with placeholder fallback when no live matches.
   - `POST /api/adpartner/apply` — accepts AdPartner application form, stores in MongoDB.
+
+## Content source list (first ingest)
+Working sources by category (from user's "initial v1 content sources" doc, May 15):
+- **Football (American)**: ESPN NFL, CBS NFL, Yahoo NFL, Bleacher Report NFL, NFL.com (atom)
+- **Basketball**: ESPN NBA, CBS NBA, Yahoo NBA, NBA.com (timed out — kept in list), Bleacher Report NBA
+- **Soccer**: BBC Football, Guardian Football, ESPN Soccer, Sky Sports Football
+- **Tennis**: Tennis.com, ESPN Tennis, BBC Tennis ← BBC is the working source
+- **Volleyball**: FIVB, Volleyball World, Volleyball Magazine ← Volleyball Magazine working
+- **Table Tennis**: Table Tennis Daily, ITTF ← both return 0 (no working feed yet)
+- **Rugby**: RugbyPass, BBC Rugby Union, Guardian Rugby
+- **Golf**: Golf Digest, BBC Golf, Guardian Golf, PGA Tour ← BBC + Guardian working
+- **American Football** (extra): Bleacher Report, NFL.com atom
+- **Badminton**: BWF ← returns 0 (no working feed yet)
+- **Boxing**: Boxing Scene, The Ring Magazine, BBC Boxing
+- **Running**: Runner's World, Let's Run, World Athletics
+- **Trail/Ultra**: iRunFar, Trail Running Mag
+- **Swimming**: SwimSwam, Swimming World
+- **Cycling**: Cyclingnews, Velo (Outside), Pro Cycling UK
+- **Motorsports**: Autosport, ESPN F1, Motorsport.com, BBC F1
+- **Wrestling**: Wrestling Inc
+- **MMA**: MMA Fighting, Sherdog, BBC MMA
+- **Esports**: Dot Esports, ESPN Esports, HLTV, Liquipedia News
+- **Handball**: IHF, Eurohandball
+- **Gymnastics**: USA Gymnastics, BBC Gymnastics
+- **Skiing/Snowboarding**: FIS Ski, Snowboarder, Ski Racing, Unofficial Networks
+- **Surfing**: World Surf League, Surfline ← both return 0 (no working feed yet)
+- **Martial Arts**: World Taekwondo, IJF Judo, BJJ Heroes
+- **Drone Racing (Esports tag)**: MultiGP, Drone Racing League
+- **Xbox Esports (Esports tag)**: Halo Waypoint
+- **Niche catch-all**: BBC Sport (Other), Guardian Sport
+
+## Article counts after first ingest (May 15)
+football 182 · basketball 101 · soccer 101 · esports 74 · motorsports 64 · niche 60 · mma 39 · skiing 30 · cycling 30 · golf 29 · rugby 28 · trail 26 · running 22 · swimming 20 · wrestling 16 · gymnastics 15 · tennis 14 · boxing 13 · volleyball 10 · martial 10 · handball 10 · tabletennis 0 · badminton 0 · surfing 0 → **944 total**
 
 ## Brand assets (`/app/frontend/public/assets/`)
 - `wsd-logo.png` — original cropped logo (date strip removed).
@@ -75,9 +116,10 @@ When user clicks any sport in NAV, the ticker + BriefStrip + Top Globe section +
 
 ## Sports catalog (All + 26 sports)
 With backend category mapping + variant dropdowns:
-- **Dedicated RSS feeds**: All, Soccer, Basketball, American Football, Running, Trail, Motor Sports, Esports.
-- **Keyword-filtered (BBC Sport / Guardian general feeds)**: Cricket, Hockey, Tennis, Volleyball, Table Tennis, Baseball, Rugby, Golf, Badminton, Boxing, Swimming, Cycling, Wrestling, MMA, Handball, Gymnastics, Skiing/Snowboarding, Surfing, Martial Arts.
-- Each sport has 4–8 variants (e.g., Cricket → Test, ODI, T20, The Hundred, Women's, Beach Cricket).
+- **Dedicated RSS feeds (most sports now)**: All, Soccer, Basketball, American Football, Running, Trail, Motor Sports, Esports, Tennis, Volleyball, Rugby, Golf, Boxing, Swimming, Cycling, Wrestling, MMA, Handball, Gymnastics, Skiing/Snowboarding, Martial Arts.
+- **Still keyword-filtered (no dedicated feed yet)**: Cricket, Hockey, Table Tennis, Baseball, Badminton, Surfing.
+- **Empty (in NAV but 0 articles, awaiting better source)**: Table Tennis, Badminton, Surfing.
+- Each sport has 4–9 variants (e.g., Cricket → Test, ODI, T20, The Hundred, Women's, Beach Cricket; Esports now includes Drone Racing + Halo / Xbox).
 - When both `cat` and a `variant` are set, both filters apply (no leaking across sports).
 
 ## Ad slot system (`<AdSlot size= network= />`)
@@ -112,8 +154,8 @@ With backend category mapping + variant dropdowns:
 - **P0**: SEO basics — per-page `<meta description>`, OG tags, `sitemap.xml`, `robots.txt`.
 - **P0**: Lightweight admin view (key-protected) to read AdPartner applications without going into MongoDB directly.
 - **P0**: Address the "top banner area is naked" feedback (await user screenshot).
-- **P1**: AI re-classifier using Emergent LLM Claude Haiku — re-tag headlines from catch-all feeds + optional "Why it matters" snippets.
-- **P1**: Dedicated RSS feeds for the top 3 keyword-only sports (Cricket → CricInfo, Tennis → ATP/WTA, Golf → PGA).
+- **P1**: Find working feeds for the 3 empty categories: **Table Tennis, Badminton, Surfing**. Options to try: scrape headlines from the official sites if RSS unavailable, or add second-tier sources (Surfing Magazine, Badzine, etc.).
+- **P1**: AI re-classifier using Emergent LLM Claude Haiku — re-tag headlines from catch-all feeds (BBC Sport-Other, Guardian Sport) into proper sports + optional "Why it matters" snippets.
 - **P1**: Search bar (single input → `/api/news?q=`).
 
 ### 💰 Ready-to-wire when ad accounts are live
