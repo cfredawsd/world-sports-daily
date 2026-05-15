@@ -507,9 +507,9 @@ async def on_startup():
         logger.info("DB empty — running initial RSS refresh in background")
         asyncio.create_task(refresh_all_feeds())
 
-    scheduler.add_job(refresh_all_feeds, "interval", minutes=20, id="rss_refresh", replace_existing=True)
+    scheduler.add_job(refresh_all_feeds, "interval", hours=12, id="rss_refresh", replace_existing=True)
     scheduler.start()
-    logger.info("Scheduler started — RSS refresh every 20 minutes")
+    logger.info("Scheduler started — RSS refresh every 12 hours")
 
 
 @app.on_event("shutdown")

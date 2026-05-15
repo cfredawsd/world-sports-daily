@@ -198,7 +198,7 @@ function TopGlobeSection({ articles, onOpen }) {
     <section className="globe-top" data-testid="top-globe-section">
       <header className="globe-top-head">
         <h2 data-testid="top-globe-title">Top Sports News from around the Globe</h2>
-        <span className="globe-top-accent">Live · refreshed every 20 min</span>
+        <span className="globe-top-accent">Live · refreshed every 12 hours</span>
       </header>
       <div className="globe-top-grid">
         {cols.map((c, idx) => (
@@ -387,7 +387,7 @@ function SportTeasers({ frontPage, onPickSport, onOpenArticle }) {
     <section className="teasers" data-testid="sport-teasers">
       <header className="teasers-head">
         <h2>Front-page teasers · jump to a sport</h2>
-        <span className="teasers-accent">Mix of all sports · updated every 20 min</span>
+        <span className="teasers-accent">Mix of all sports · updated every 12 hours</span>
       </header>
       <div className="teasers-grid">
         {cols.map((col, idx) => (
@@ -878,7 +878,7 @@ function App() {
                     <button onClick={() => setVariant(null)} aria-label="Clear variant" data-testid="variant-clear">✕</button>
                   </span>
                 )}
-                <span className="d-streamhead-accent">Updated every 20 min · open in source</span>
+                <span className="d-streamhead-accent">Updated every 12 hours · open in source</span>
               </div>
             </section>
 
