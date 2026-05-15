@@ -328,6 +328,38 @@ function GTWSPanel() {
   );
 }
 
+/* ─── BRIEF STRIP (3-col text-only headlines between ticker and Globe) ──
+   ADDITIVE: small, no header, no images, just a quick scan of headlines.
+   Renders only on home, between LiveTicker and TopGlobeSection. */
+function BriefStrip({ articles, onOpenArticle }) {
+  const items = (articles || []).slice(0, 12);
+  if (items.length === 0) return null;
+  const cols = [[], [], []];
+  items.forEach((a, i) => cols[i % 3].push(a));
+  return (
+    <section className="brief-strip" data-testid="brief-strip">
+      <div className="brief-grid">
+        {cols.map((col, idx) => (
+          <div key={idx} className="brief-col" data-testid={`brief-col-${idx + 1}`}>
+            {col.map((a, i) => (
+              <a
+                key={a.id}
+                href={a.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`brief-link${(i + idx) % 3 === 0 ? " hot" : ""}`}
+                onClick={(e) => { e.stopPropagation(); onOpenArticle(a); }}
+                data-testid={`brief-link-${a.id}`}
+              >{a.headline}</a>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+
 /* ─── SPORT TEASERS (below NAV, above main news, home only) ─────────────
    Additive: peeks at 9 sports with 2 headlines each so readers can jump
    straight to a sport-specific page. Text only, no thumbnails. */
@@ -818,6 +850,7 @@ function App() {
             {activeSport === "all" && (
               <>
                 <LiveTicker scores={scores} />
+                <BriefStrip articles={frontPage} onOpenArticle={openArticle} />
                 {!loading && <TopGlobeSection articles={frontPage} onOpen={openArticle} />}
                 <div className="d-topbanner-wrap"><AdSlot size="leaderboard" network="google" /></div>
               </>
