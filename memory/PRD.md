@@ -56,26 +56,45 @@ With backend mapping & dropdown variants:
 - Placeholders today — drop in real Google AdSense / Microsoft Audience Ads tags when account IDs are available.
 
 ## What's implemented (current)
-- Full RSS ingestion + scheduler + keyword search.
+- Full RSS ingestion + scheduler + keyword search + click tracking.
 - Liberty-Daily 3-column dense headline layout with column dividers and unique kickers.
-- 26-sport reel with chevron-dropdown variants + per-sport pages with variant keyword filter.
+- Lead-story thumbnails per column / group for visual rhythm without losing the headline-dense aesthetic.
+- 26-sport reel (tab-style underline) with chevron-dropdown variants + per-sport pages with variant keyword filter.
+- Top Globe section + ticker + leaderboard ad shown only on home; auto-hidden on sport sub-pages.
 - GTWS POC on Trail tab.
-- AdPartner view with email CTA.
+- **AdPartner real signup form** (`POST /api/adpartner/apply` → MongoDB `adpartner_applications`). Required fields validated client + server; consent gate links to Privacy & Terms.
+- **Privacy Policy** view — explicit on what we collect (anonymous click hashes + AdPartner applications + server logs) and what we don't (no accounts, no article-body rehosting, no cross-publisher tracking). GDPR/CCPA aware.
+- **Terms of Service** view — codifies the model: menu not kitchen, never reproduce article bodies, never reframe, never strip ads, never rewrite headlines, honour robots.txt + 48h takedown.
+- Footer links: Privacy · Terms · AdPartners.
 - Custom logo lockup + favicon + page title.
-- Tests: 22/22 backend pytest pass, frontend Playwright 100%, zero console errors.
+- Tests: 29/29 backend pytest, frontend Playwright 100%, zero console errors.
 
-## Backlog
-- **P1**: Dedicated RSS feeds for keyword-only sports (Cricket → CricInfo/Cricbuzz, Tennis → ATP/WTA, Golf → PGA Tour, Cycling → CyclingNews, Swimming → SwimSwam, etc.) — replaces keyword filter with proper category once a feed exists.
-- **P1**: AI re-classifier (Emergent Claude Haiku) to clean Niche tab + generate "Why it matters" blurbs.
-- **P1**: Real Google AdSense + Microsoft Audience Ads integration (publisher IDs + script tags).
-- **P1**: Backend `/api/featured-events` so GTWS panel + future event POCs are data-driven.
-- **P2**: Backend GTWS weekly scraper (cron).
-- **P2**: AdPartner real signup form (publication name, RSS URL, contact email → store in MongoDB).
-- **P2**: Search bar, infinite scroll, per-source logo chips, visitor-level click dedupe.
-- **P2**: FastAPI on_event → lifespan migration.
-- **P2**: Split App.js (~490 lines) into `/components/{SportsReel,NewsColumn,AdSlot,GTWSPanel,AdPartnerView}.jsx`.
-- **P3**: V2 PaaS dashboards — programmatic event submission, tiered access (Basic / Premium / Elite).
-- **P3**: "Sponsored by" chip on Featured 2-up for AdPartner premium placement.
+## Backlog (V1-launch ordered)
+**Must-have before pressing DEPLOY**
+- **P0**: Cookie/consent banner (GDPR + CCPA) — gates third-party ad cookies in regulated jurisdictions.
+- **P0**: SEO basics — per-page `<meta description>`, OG tags, `sitemap.xml`, `robots.txt`.
+- **P0**: AdPartner inbox / lightweight admin view — read applications without going into Mongo directly. Could be a simple `/api/adpartner/applications` behind a basic-auth key.
+- **P1**: AI re-classifier (Emergent Claude Haiku) — clean Niche tab + optional "Why it matters" snippets.
+- **P1**: Dedicated RSS feeds for the top keyword-only sports (Cricket → CricInfo/Cricbuzz, Tennis → ATP/WTA, Golf → PGA Tour).
+- **P1**: Search bar (single input → `/api/news?q=`).
+
+**Ready-to-wire when ad accounts are live**
+- **P1**: Google AdSense publisher script + ad unit IDs into `<AdSlot>`.
+- **P1**: Microsoft Audience Ads — same drop-in.
+
+**High-leverage post-launch**
+- **P2**: "Trending in [Sport]" mini-strip (3 most-clicked in 24h).
+- **P2**: "Sponsored by [AdPartner]" chip under sport titles.
+- **P2**: `/api/featured-events` so GTWS panel is data-driven; UTMB / IronMan / Tour de France plug in without code changes.
+- **P2**: GTWS weekly scraper (cron) — keep calendar current.
+- **P2**: Per-source publisher logo chips on stories.
+- **P2**: Infinite scroll + visitor click dedupe.
+- **P2**: Split App.js (~830 lines now) into `/components/*.jsx` before it crosses 1000.
+
+**V2 — after first ad revenue / partnerships**
+- **P3**: AdPartner programmatic promotion engine (slotting rules + dashboard + analytics).
+- **P3**: Event-driven PaaS (pre/during/post-event flows, exclusive content, tiered access).
+- **P3**: Stripe billing for AdPartners.
 
 ## Next tasks
-- Awaiting user direction. Likely candidates: real ad tags wired in, dedicated cricket/tennis/golf feeds, AdPartner signup form.
+- Awaiting user direction. Most likely: cookie banner + SEO basics + admin inbox to round out the pre-DEPLOY checklist; OR start applying for AdSense and adding dedicated feeds for Cricket/Tennis/Golf.
