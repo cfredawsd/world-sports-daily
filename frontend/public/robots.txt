@@ -1,0 +1,9 @@
+# World Sports Daily — robots.txt
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Be polite — we aggregate from publishers, please aggregate us politely too.
+Crawl-delay: 2
+
+Sitemap: https://worldsportsdaily.com/sitemap.xml

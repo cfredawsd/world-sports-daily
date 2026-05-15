@@ -149,14 +149,16 @@ With backend category mapping + variant dropdowns:
 
 ## Recommendations + V1 launch to-do list (ordered, pruned of dead/redundant items)
 
-### 🚀 Must-have before pressing DEPLOY
-- **P0**: Cookie / consent banner (GDPR + CCPA) — gates third-party ad cookies. Required before AdSense.
-- **P0**: SEO basics — per-page `<meta description>`, OG tags, `sitemap.xml`, `robots.txt`.
+### ✅ Just completed (Iter 6 — May 15 evening session)
+- **P0 ✅ Cookie / Consent Banner** — GDPR + CCPA aware, two-button (Accept all / Reject non-essential), persists in `localStorage` (`wsd_cookie_consent`), links inline to Privacy view, dismisses on choice and stays dismissed across reloads.
+- **P0 ✅ SEO basics** — `<meta description>`, keywords, robots, canonical, full Open Graph + Twitter Card tags, JSON-LD `NewsMediaOrganization` schema in `/app/frontend/public/index.html`. Static `/app/frontend/public/robots.txt` + `/app/frontend/public/sitemap.xml` (27 URL entries) served at root.
+- **P0 ✅ Search bar** — wired into masthead under tagline. Submits to `GET /api/news?q=…` (case-insensitive substring on title; already implemented backend-side with `re.escape`). Renders "Search · {q}" chip in stream head; chip ✕ and SearchBar ✕ both clear. Drops the category filter while searching so results span every sport.
+- **P0 ✅ AI Headline Re-classifier** — Claude Haiku 4.5 via Emergent LLM key (`claude-haiku-4-5-20251001`). Pulls up to 25 "niche" (BBC Sport / Guardian Sport catch-all) headlines per refresh, returns `{category, why_matters}` JSON, persists `enriched: true` so each headline is processed once. Prompt explicitly distinguishes British "football" (→ soccer) from American football. Manually verified: Premier League / Bundesliga / Champions League headlines now correctly bucket into `soccer`; PGA Championship into `golf`. "Why it matters" blurb renders inline under the headline with a yellow accent strip. New endpoint `POST /api/news/reclassify?limit=N` for manual trigger. Reclassifier also fires automatically as a background task after every scheduled or manual refresh.
+
+### 🚀 Remaining V1 launch to-do
 - **P0**: Lightweight admin view (key-protected) to read AdPartner applications without going into MongoDB directly.
 - **P0**: Address the "top banner area is naked" feedback (await user screenshot).
-- **P1**: Find working feeds for the 3 empty categories: **Table Tennis, Badminton, Surfing**. Options to try: scrape headlines from the official sites if RSS unavailable, or add second-tier sources (Surfing Magazine, Badzine, etc.).
-- **P1**: AI re-classifier using Emergent LLM Claude Haiku — re-tag headlines from catch-all feeds (BBC Sport-Other, Guardian Sport) into proper sports + optional "Why it matters" snippets.
-- **P1**: Search bar (single input → `/api/news?q=`).
+- **P1**: Find working feeds for the 3 empty categories: **Table Tennis, Badminton, Surfing**.
 
 ### 💰 Ready-to-wire when ad accounts are live
 - **P1**: Google AdSense publisher script + ad unit IDs into `<AdSlot>`. (User to apply soon — AdSense review takes 1–4 weeks.)

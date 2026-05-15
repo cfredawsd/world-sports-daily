@@ -1517,3 +1517,159 @@ a {
 }
 .brief-link:hover { color: var(--signal); text-decoration: underline; }
 .brief-link.hot { color: var(--signal); }
+
+/* ---------- Search Bar (masthead) ---------- */
+.searchbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px auto 0;
+    max-width: 720px;
+    width: 100%;
+    background: #fff;
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+    padding: 6px 10px 6px 12px;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: box-shadow 120ms ease, transform 120ms ease;
+}
+.searchbar:focus-within {
+    box-shadow: 5px 5px 0 var(--signal);
+    transform: translate(-1px, -1px);
+}
+.searchbar-icon {
+    font-size: 18px;
+    color: var(--ink);
+    line-height: 1;
+}
+.searchbar-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 15px;
+    color: var(--ink);
+    padding: 6px 0;
+}
+.searchbar-input::placeholder {
+    color: var(--muted);
+    font-style: italic;
+}
+.searchbar-clear {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px 8px;
+    line-height: 1;
+}
+.searchbar-clear:hover { color: var(--signal); }
+.searchbar-submit {
+    border: none;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: "Bebas Neue", "Inter", sans-serif;
+    letter-spacing: 0.06em;
+    font-size: 13px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: background 120ms ease;
+}
+.searchbar-submit:hover { background: var(--signal); }
+@media (max-width: 600px) {
+    .searchbar { padding: 4px 8px; }
+    .searchbar-input { font-size: 14px; }
+    .searchbar-submit { font-size: 12px; padding: 6px 10px; }
+}
+
+/* ---------- Cookie / consent banner ---------- */
+.cookie-banner {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 9000;
+    background: var(--ink);
+    color: var(--paper);
+    border: 2px solid var(--lane);
+    box-shadow: 6px 6px 0 var(--signal);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    max-width: 1280px;
+    margin: 0 auto;
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+.cookie-banner-body { flex: 1 1 360px; min-width: 240px; }
+.cookie-banner-body strong { color: var(--lane); font-weight: 600; }
+.cookie-link {
+    background: transparent;
+    border: none;
+    color: var(--lane);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+}
+.cookie-link:hover { color: #fff; }
+.cookie-banner-actions {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+.cookie-btn {
+    border: none;
+    padding: 8px 14px;
+    font-family: "Bebas Neue", "Inter", sans-serif;
+    letter-spacing: 0.06em;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 120ms ease, background 120ms ease;
+}
+.cookie-btn-reject {
+    background: transparent;
+    color: var(--paper);
+    border: 1px solid var(--paper);
+}
+.cookie-btn-reject:hover { background: var(--paper); color: var(--ink); }
+.cookie-btn-accept {
+    background: var(--lane);
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--paper);
+}
+.cookie-btn-accept:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--paper); }
+@media (max-width: 600px) {
+    .cookie-banner { padding: 10px 12px; font-size: 12.5px; }
+    .cookie-banner-actions { width: 100%; justify-content: flex-end; }
+}
+
+/* ---------- "Why it matters" blurb (AI re-classifier) ---------- */
+.h-why {
+    margin: 4px 0 2px;
+    padding: 4px 8px;
+    background: rgba(255, 210, 59, 0.18);
+    border-left: 3px solid var(--lane);
+    font-family: "Newsreader", Georgia, serif;
+    font-style: italic;
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.4;
+}
+.h-why-tag {
+    font-family: "DM Mono", monospace;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--signal);
+    margin-right: 6px;
+}
+

@@ -135,6 +135,11 @@ function HeadlineLink({ article, emphasis, withImage, onClick }) {
         >
           {article.headline}
         </a>
+        {article.why_matters && (
+          <div className="h-why" data-testid={`why-${article.id}`}>
+            <span className="h-why-tag">Why it matters</span> {article.why_matters}
+          </div>
+        )}
         <div className="h-source">
           {article.source}{article.clicks_24h > 0 && ` · ${article.clicks_24h} reads`} · {timeAgo(article.published_at)}
         </div>
@@ -755,6 +760,68 @@ function TermsView({ onBack }) {
   );
 }
 
+/* ─── SEARCH BAR ───────────────────────────────────────────────────────── */
+function SearchBar({ query, onChange, onSubmit, onClear }) {
+  return (
+    <form
+      className="searchbar"
+      data-testid="searchbar"
+      onSubmit={(e) => { e.preventDefault(); onSubmit(); }}
+      role="search"
+    >
+      <span className="searchbar-icon" aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        className="searchbar-input"
+        data-testid="search-input"
+        value={query}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Search 26 sports — players, teams, leagues, events…"
+        aria-label="Search headlines"
+        autoComplete="off"
+      />
+      {query && (
+        <button
+          type="button"
+          className="searchbar-clear"
+          onClick={onClear}
+          aria-label="Clear search"
+          data-testid="search-clear"
+        >✕</button>
+      )}
+      <button type="submit" className="searchbar-submit" data-testid="search-submit">Search</button>
+    </form>
+  );
+}
+
+/* ─── COOKIE / CONSENT BANNER (GDPR + CCPA basic) ─────────────────────── */
+function CookieBanner({ onAccept, onReject, onPrivacy }) {
+  return (
+    <div className="cookie-banner" role="dialog" aria-live="polite" data-testid="cookie-banner">
+      <div className="cookie-banner-body">
+        <strong>We respect your reading.</strong>{" "}
+        WSD itself uses no tracking cookies. When ads are enabled, our partners (Google, Microsoft)
+        may set cookies for personalisation & measurement. You control them here. See our{" "}
+        <button type="button" className="cookie-link" onClick={onPrivacy} data-testid="cookie-privacy-link">Privacy Policy</button>.
+      </div>
+      <div className="cookie-banner-actions">
+        <button
+          type="button"
+          className="cookie-btn cookie-btn-reject"
+          onClick={onReject}
+          data-testid="cookie-reject"
+        >Reject non-essential</button>
+        <button
+          type="button"
+          className="cookie-btn cookie-btn-accept"
+          onClick={onAccept}
+          data-testid="cookie-accept"
+        >Accept all</button>
+      </div>
+    </div>
+  );
+}
+
 /* ─── APP ──────────────────────────────────────────────────────────────── */
 function App() {
   const [activeSport, setActiveSport] = useState("all");
@@ -765,6 +832,11 @@ function App() {
   const [scores, setScores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [cookieConsent, setCookieConsent] = useState(() => {
+    try { return localStorage.getItem("wsd_cookie_consent"); } catch { return null; }
+  });
 
   const sport = useMemo(() => SPORTS.find((s) => s.id === activeSport) || SPORTS[0], [activeSport]);
 
@@ -784,8 +856,11 @@ function App() {
       // Variant takes priority when present; otherwise use the sport's keyword.
       // When sport.cat AND a variant are set (e.g. Cricket + T20), we keep the
       // category filter so we don't leak unrelated headlines into the feed.
-      if (variant) params.q = variant;
+      if (searchQuery) params.q = searchQuery;
+      else if (variant) params.q = variant;
       else if (sport.q) params.q = sport.q;
+      // When searching, drop the category filter so we span all sports.
+      if (searchQuery) delete params.category;
       const r = await axios.get(`${API}/news`, { params });
       // Only swap to fewer articles on an EXPLICIT navigation (silent=false).
       // Silent background refreshes never blank the page when feeds are quiet.
@@ -795,7 +870,7 @@ function App() {
       if (!silent) setArticles([]);
     }
     finally { if (!silent) setLoading(false); }
-  }, [sport, variant]);
+  }, [sport, variant, searchQuery]);
 
   const loadScores = useCallback(async () => {
     try { const r = await axios.get(`${API}/scores/live`); setScores(r.data || []); } catch { /* noop */ }
@@ -816,8 +891,26 @@ function App() {
     } finally { setRefreshing(false); }
   };
 
-  const pickSport = (id) => { setActiveSport(id); setVariant(null); setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); };
-  const pickVariant = (sportId, v) => { setActiveSport(sportId); setVariant(v); setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const pickSport = (id) => { setActiveSport(id); setVariant(null); setSearchQuery(""); setSearchInput(""); setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const pickVariant = (sportId, v) => { setActiveSport(sportId); setVariant(v); setSearchQuery(""); setSearchInput(""); setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+
+  const submitSearch = () => {
+    const q = searchInput.trim();
+    setSearchQuery(q);
+    setVariant(null);
+    setView("home");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const clearSearch = () => { setSearchInput(""); setSearchQuery(""); };
+
+  const acceptCookies = () => {
+    try { localStorage.setItem("wsd_cookie_consent", "accepted"); } catch { /* noop */ }
+    setCookieConsent("accepted");
+  };
+  const rejectCookies = () => {
+    try { localStorage.setItem("wsd_cookie_consent", "rejected"); } catch { /* noop */ }
+    setCookieConsent("rejected");
+  };
 
   const columns = useMemo(() => {
     const cols = [[], [], []];
@@ -828,9 +921,11 @@ function App() {
   const breaking = useMemo(() => frontPage.slice(0, 10), [frontPage]); // eslint-disable-line no-unused-vars
   const featured = useMemo(() => frontPage.slice(0, 2), [frontPage]); // eslint-disable-line no-unused-vars
 
-  const pageTitle = activeSport === "all"
-    ? "Top Sports News around the World"
-    : `${sport.label} News around the World`;
+  const pageTitle = searchQuery
+    ? `Search · "${searchQuery}"`
+    : activeSport === "all"
+      ? "Top Sports News around the World"
+      : `${sport.label} News around the World`;
 
   return (
     <div className="App">
@@ -846,6 +941,12 @@ function App() {
           <div className="tagline">
             The front page of global sports. Headlines from the publishers that cover the game — delivered straight, no clickbait rewrites.
           </div>
+          <SearchBar
+            query={searchInput}
+            onChange={setSearchInput}
+            onSubmit={submitSearch}
+            onClear={clearSearch}
+          />
         </header>
 
         {view === "adpartner" ? (
@@ -872,6 +973,12 @@ function App() {
             <section className="d-streamhead" data-testid="streamhead">
               <h2>{pageTitle}</h2>
               <div className="d-streamhead-right">
+                {searchQuery && (
+                  <span className="variant-chip" data-testid="search-chip">
+                    Search · {searchQuery}
+                    <button onClick={clearSearch} aria-label="Clear search" data-testid="search-chip-clear">✕</button>
+                  </span>
+                )}
                 {variant && (
                   <span className="variant-chip" data-testid="variant-chip">
                     {variant}
@@ -892,7 +999,9 @@ function App() {
               </div>
             ) : articles.length === 0 ? (
               <div className="empty" data-testid="empty-state">
-                No headlines yet for {sport.label}{variant ? ` · ${variant}` : ""}. Try Pull Latest or pick another sport.
+                {searchQuery
+                  ? `No headlines match "${searchQuery}". Try a different keyword.`
+                  : `No headlines yet for ${sport.label}${variant ? ` · ${variant}` : ""}. Try Pull Latest or pick another sport.`}
               </div>
             ) : (
               <div className="h-layout" data-testid="story-grid">
@@ -929,6 +1038,13 @@ function App() {
           </div>
         </footer>
       </div>
+      {!cookieConsent && (
+        <CookieBanner
+          onAccept={acceptCookies}
+          onReject={rejectCookies}
+          onPrivacy={() => setView("privacy")}
+        />
+      )}
     </div>
   );
 }

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import List, Optional
 from urllib.parse import urlparse
 
+import json
 import feedparser
 import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -26,6 +27,12 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
 from starlette.middleware.cors import CORSMiddleware
+
+try:
+    from emergentintegrations.llm.chat import LlmChat, UserMessage
+    _HAS_LLM = True
+except Exception:  # pragma: no cover — library is pre-installed in env
+    _HAS_LLM = False
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
@@ -210,6 +217,7 @@ class Article(BaseModel):
     category: str
     published_at: str
     clicks_24h: int = 0
+    why_matters: Optional[str] = None
 
 
 class LiveScore(BaseModel):
@@ -321,6 +329,8 @@ async def refresh_all_feeds() -> int:
         if old_ids:
             await db.articles.delete_many({"id": {"$in": old_ids}})
     logger.info("Refresh complete: upserted %d items", total)
+    # Fire the AI re-classifier in the background — never block the refresh on it.
+    asyncio.create_task(reclassify_niche(limit=25))
     return total
 
 
@@ -331,6 +341,104 @@ async def _clicks_24h_map(article_ids: List[str]) -> dict:
         {"$group": {"_id": "$article_id", "n": {"$sum": 1}}},
     ]
     return {d["_id"]: d["n"] async for d in db.clicks.aggregate(pipeline)}
+
+
+# ---------------------------------------------------------------------------
+# AI Re-classifier (Claude Haiku via Emergent LLM key)
+# ---------------------------------------------------------------------------
+# The "niche" feeds (BBC Sport general, Guardian Sport) are catch-alls that carry
+# cricket / hockey / handball / etc. mixed together. We send each unenriched
+# headline to Claude Haiku and ask it to (a) re-tag the category and (b) write a
+# one-line "why it matters" blurb. Cheap per call, batched to ~25 per refresh.
+_LLM_CATEGORIES = ", ".join(c for c in CATEGORIES if c != "niche")
+_CLASSIFY_SYSTEM = (
+    "You are a sports desk editor. For each headline, decide which ONE of these "
+    f"categories it belongs to: {_LLM_CATEGORIES}, or 'niche' if it does not "
+    "clearly fit. IMPORTANT CATEGORY DEFINITIONS: "
+    "'soccer' = association football / European football / Premier League / La Liga / "
+    "Bundesliga / Serie A / Champions League / MLS / FIFA World Cup. "
+    "'football' = AMERICAN football only (NFL, College Football, CFL, XFL). "
+    "'hockey' = ice hockey (NHL) and field hockey. "
+    "'baseball' = MLB, softball. 'cricket' = Test/ODI/T20/IPL. "
+    "Also write a one-line 'why it matters' blurb of at most 16 words for a "
+    "casual global sports fan. For pure scores/standings the blurb may be empty. "
+    "Respond ONLY with compact JSON: "
+    '{"category":"<cat>","why_matters":"<blurb or empty>"}'
+)
+
+
+async def _classify_one(headline: str, source: str) -> Optional[dict]:
+    """Ask Claude Haiku to re-tag a single headline. Returns None on failure."""
+    api_key = os.environ.get("EMERGENT_LLM_KEY")
+    if not api_key or not _HAS_LLM:
+        return None
+    try:
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"wsd-classify-{_stable_id(headline)}",
+            system_message=_CLASSIFY_SYSTEM,
+        ).with_model("anthropic", "claude-haiku-4-5-20251001")
+        msg = UserMessage(text=f"Source: {source}\nHeadline: {headline}")
+        raw = await asyncio.wait_for(chat.send_message(msg), timeout=15.0)
+    except Exception as exc:
+        logger.warning("LLM classify failed for %r: %s", headline[:60], exc)
+        return None
+
+    # Defensive JSON extraction — the model may wrap in ```json or add prose.
+    text = (raw or "").strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        if text.lower().startswith("json"):
+            text = text[4:].strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end == -1:
+        return None
+    try:
+        data = json.loads(text[start : end + 1])
+    except Exception:
+        return None
+    cat = (data.get("category") or "").strip().lower()
+    if cat not in CATEGORIES:
+        cat = "niche"
+    return {"category": cat, "why_matters": (data.get("why_matters") or "").strip()[:200]}
+
+
+async def reclassify_niche(limit: int = 25) -> int:
+    """Pull a batch of unenriched niche articles and AI-classify them."""
+    if not os.environ.get("EMERGENT_LLM_KEY") or not _HAS_LLM:
+        logger.info("Reclassifier skipped — EMERGENT_LLM_KEY or library not available")
+        return 0
+    cursor = (
+        db.articles.find(
+            {"category": "niche", "enriched": {"$ne": True}}, {"_id": 0}
+        )
+        .sort("published_at", -1)
+        .limit(limit)
+    )
+    docs = await cursor.to_list(limit)
+    if not docs:
+        return 0
+    logger.info("Reclassifier: processing %d niche headlines", len(docs))
+    updated = 0
+    # Modest concurrency keeps token spend in check and avoids 429s.
+    sem = asyncio.Semaphore(3)
+
+    async def _one(doc):
+        nonlocal updated
+        async with sem:
+            result = await _classify_one(doc["headline"], doc.get("source", ""))
+        update = {"enriched": True}
+        if result:
+            if result["category"] and result["category"] != doc["category"]:
+                update["category"] = result["category"]
+            if result["why_matters"]:
+                update["why_matters"] = result["why_matters"]
+        await db.articles.update_one({"id": doc["id"]}, {"$set": update})
+        updated += 1
+
+    await asyncio.gather(*[_one(d) for d in docs])
+    logger.info("Reclassifier: enriched %d articles", updated)
+    return updated
 
 
 # ---------------------------------------------------------------------------
@@ -423,7 +531,15 @@ async def register_click(payload: ClickIn, request: Request):
 @api_router.post("/news/refresh")
 async def manual_refresh():
     total = await refresh_all_feeds()
-    return {"ok": True, "upserted": total}
+    enriched = await reclassify_niche(limit=25)
+    return {"ok": True, "upserted": total, "enriched": enriched}
+
+
+@api_router.post("/news/reclassify")
+async def trigger_reclassify(limit: int = 25):
+    """Manually trigger the AI re-classifier for the niche bucket."""
+    n = await reclassify_niche(limit=min(max(limit, 1), 100))
+    return {"ok": True, "enriched": n}
 
 
 @api_router.post("/adpartner/apply")
