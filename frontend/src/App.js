@@ -771,12 +771,13 @@ function App() {
   const loadFrontPage = useCallback(async () => {
     try {
       const r = await axios.get(`${API}/news`, { params: { limit: 30 } });
-      setFrontPage(r.data || []);
-    } catch { /* noop */ }
+      // Empty result from a transient hiccup? Keep what we already have on screen.
+      if (r.data && r.data.length > 0) setFrontPage(r.data);
+    } catch { /* keep previous */ }
   }, []);
 
-  const loadFeed = useCallback(async () => {
-    setLoading(true);
+  const loadFeed = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const params = { limit: 60 };
       if (sport.cat) params.category = sport.cat;
@@ -786,9 +787,14 @@ function App() {
       if (variant) params.q = variant;
       else if (sport.q) params.q = sport.q;
       const r = await axios.get(`${API}/news`, { params });
-      setArticles(r.data || []);
-    } catch { setArticles([]); }
-    finally { setLoading(false); }
+      // Only swap to fewer articles on an EXPLICIT navigation (silent=false).
+      // Silent background refreshes never blank the page when feeds are quiet.
+      if (r.data && r.data.length > 0) setArticles(r.data);
+      else if (!silent) setArticles([]);
+    } catch {
+      if (!silent) setArticles([]);
+    }
+    finally { if (!silent) setLoading(false); }
   }, [sport, variant]);
 
   const loadScores = useCallback(async () => {
@@ -803,8 +809,11 @@ function App() {
   const openArticle = (a) => { registerClick(a); window.open(a.url, "_blank", "noopener,noreferrer"); };
   const refresh = async () => {
     setRefreshing(true);
-    try { await axios.post(`${API}/news/refresh`); await Promise.all([loadFeed(), loadFrontPage()]); }
-    finally { setRefreshing(false); }
+    try {
+      await axios.post(`${API}/news/refresh`);
+      // Silent reloads — keep existing content visible while new headlines load in.
+      await Promise.all([loadFeed(true), loadFrontPage()]);
+    } finally { setRefreshing(false); }
   };
 
   const pickSport = (id) => { setActiveSport(id); setVariant(null); setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); };
