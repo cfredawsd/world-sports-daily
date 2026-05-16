@@ -66,24 +66,6 @@ const SPORTS = [
     variants: ["World Majors", "Berlin", "London", "Boston", "New York", "Chicago", "Tokyo", "Sydney", "Paris", "Tokyo", "Half Marathon"] },
 ];
 
-const GTWS_RACES = [
-  { date: "Mar 08", name: "Warburton Trail Festival", country: "Australia", tier: "National" },
-  { date: "Mar 22", name: "Salomon EcoTrail Paris", country: "France", tier: "National" },
-  { date: "May 17", name: "Zegama – Aizkorri", country: "Spain", tier: "World Series" },
-  { date: "May 24", name: "Ledro Sky Trentino", country: "Italy", tier: "World Series" },
-  { date: "Jul 05", name: "Quebec Mega Trail", country: "Canada", tier: "World Series" },
-  { date: "Aug 01", name: "Salomon Pitz Alpine Glacier", country: "Austria", tier: "World Series" },
-  { date: "Aug 08", name: "Sierre-Zinal", country: "Switzerland", tier: "World Series" },
-  { date: "Sep 20", name: "Myoko Trail", country: "Japan", tier: "World Series" },
-  { date: "Sep 27", name: "Jinshanling Great Wall", country: "China", tier: "World Series" },
-  { date: "Oct 24", name: "Muju Trail — Grand Finale", country: "South Korea", tier: "Finale" },
-];
-const GTWS_ATHLETES = [
-  { name: "Elhousine Elazzaoui", country: "🇲🇦 Morocco", note: "Reigning men's series champion · four wins last season" },
-  { name: "Sophia Laukli", country: "🇺🇸 USA", note: "World Cup skier turned trail dominator" },
-  { name: "Kilian Jornet", country: "🇪🇸 Spain", note: "The face of mountain running — wherever he toes the line, cameras follow" },
-];
-
 /* World Marathon Majors + headline international marathons. Sourced from
    the user's content-DB spreadsheet (May 15). Dates are 2026 editions. */
 const MARATHON_RACES = [
@@ -426,53 +408,8 @@ function TrendingStrip({ articles, sportLabel, onOpen }) {
   );
 }
 
-/* ─── GTWS POC PANEL (Trail) ───────────────────────────────────────────── */
-function GTWSPanel() {
-  return (
-    <section className="gtws-panel" data-testid="gtws-panel">
-      <div className="gtws-head">
-        <div>
-          <div className="gtws-pretitle">Featured event series · WSD AdPartner POC</div>
-          <h2 className="gtws-title">Golden Trail World Series 2026</h2>
-          <p className="gtws-sub">Trail running's most cinematic circuit — mountain stages, global field, live on YouTube. WSD is amplifying every stop.</p>
-        </div>
-        <a className="gtws-cta" href="https://www.youtube.com/@GoldenTrailSeries" target="_blank" rel="noopener noreferrer" data-testid="gtws-watch-btn">Watch live on YouTube ↗</a>
-      </div>
-      <div className="gtws-grid">
-        <div className="gtws-col">
-          <h3>2026 Race Calendar</h3>
-          <ul className="gtws-races">
-            {GTWS_RACES.map((r) => (
-              <li key={r.name + r.date}>
-                <div className="race-date">{r.date}</div>
-                <div className="race-body">
-                  <div className="race-name">{r.name}</div>
-                  <div className="race-meta">{r.country} · {r.tier}</div>
-                </div>
-                <a className="race-link" href="https://goldentrailseries.com/calendar/" target="_blank" rel="noopener noreferrer">Details ↗</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="gtws-col">
-          <h3>Athletes to watch</h3>
-          <ul className="gtws-athletes">
-            {GTWS_ATHLETES.map((a) => (
-              <li key={a.name}>
-                <div className="athlete-name">{a.name} <span className="athlete-flag">{a.country}</span></div>
-                <div className="athlete-note">{a.note}</div>
-              </li>
-            ))}
-          </ul>
-          <div style={{ marginTop: 16 }}><AdSlot size="rectangle" network="google" /></div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ─── MARATHONS PANEL ─── 2026 World Marathon Majors + global calendar.
-   Renders when the Marathons tab is active. Mirrors the GTWS data pattern. */
+   Renders when the Marathons tab is active. */
 function MarathonsPanel() {
   // Sort by month/day (treat MMM DD strings as comparable via index)
   const sorted = [...MARATHON_RACES].sort((a, b) => {
