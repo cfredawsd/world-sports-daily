@@ -166,6 +166,69 @@ RSS_SOURCES: List[dict] = [
     # Niche / rising — catch-all global sports
     {"name": "BBC Sport (Other)", "url": "http://feeds.bbci.co.uk/sport/rss.xml", "category": "niche", "tag": "Global Sports"},
     {"name": "Guardian Sport", "url": "https://www.theguardian.com/sport/rss", "category": "niche", "tag": "Sport"},
+
+    # ----------------------------------------------------------------------
+    # GOOGLE NEWS FALLBACK FEEDS — every public sports site that we couldn't
+    # extract a direct RSS from is covered here via Google News topic search.
+    # Each feed returns ~100 fresh headlines per refresh from publishers
+    # worldwide, with attribution preserved (link goes to the original site).
+    # This is what finally fills out the empty sports.
+    # ----------------------------------------------------------------------
+    # American football (NFL/College)
+    {"name": "Google News · NFL", "url": "https://news.google.com/rss/search?q=NFL+football&hl=en-US&gl=US&ceid=US:en", "category": "football", "tag": "NFL"},
+    {"name": "Google News · College Football", "url": "https://news.google.com/rss/search?q=%22college+football%22+OR+%22NCAA+football%22&hl=en-US&gl=US&ceid=US:en", "category": "football", "tag": "NCAA"},
+    # Basketball (NBA + Euroleague)
+    {"name": "Google News · NBA", "url": "https://news.google.com/rss/search?q=NBA+basketball&hl=en-US&gl=US&ceid=US:en", "category": "basketball", "tag": "NBA"},
+    {"name": "Google News · EuroLeague", "url": "https://news.google.com/rss/search?q=%22EuroLeague%22+basketball&hl=en-US&gl=US&ceid=US:en", "category": "basketball", "tag": "EuroLeague"},
+    {"name": "Google News · WNBA", "url": "https://news.google.com/rss/search?q=WNBA&hl=en-US&gl=US&ceid=US:en", "category": "basketball", "tag": "WNBA"},
+    # Soccer global leagues
+    {"name": "Google News · Premier League", "url": "https://news.google.com/rss/search?q=%22Premier+League%22+football&hl=en-US&gl=US&ceid=US:en", "category": "soccer", "tag": "Premier League"},
+    {"name": "Google News · LaLiga", "url": "https://news.google.com/rss/search?q=LaLiga+OR+%22La+Liga%22&hl=en-US&gl=US&ceid=US:en", "category": "soccer", "tag": "LaLiga"},
+    {"name": "Google News · Serie A", "url": "https://news.google.com/rss/search?q=%22Serie+A%22+football&hl=en-US&gl=US&ceid=US:en", "category": "soccer", "tag": "Serie A"},
+    {"name": "Google News · Ligue 1", "url": "https://news.google.com/rss/search?q=%22Ligue+1%22+football&hl=en-US&gl=US&ceid=US:en", "category": "soccer", "tag": "Ligue 1"},
+    {"name": "Google News · MLS", "url": "https://news.google.com/rss/search?q=%22Major+League+Soccer%22+OR+MLS+football&hl=en-US&gl=US&ceid=US:en", "category": "soccer", "tag": "MLS"},
+    {"name": "Google News · Champions League", "url": "https://news.google.com/rss/search?q=%22Champions+League%22+football&hl=en-US&gl=US&ceid=US:en", "category": "soccer", "tag": "UCL"},
+    {"name": "Google News · NWSL / Women's Soccer", "url": "https://news.google.com/rss/search?q=NWSL+OR+%22Women%27s+Super+League%22&hl=en-US&gl=US&ceid=US:en", "category": "soccer", "tag": "Women's"},
+    # Cricket — Tests / ODI / T20 / IPL / WPL
+    {"name": "Google News · Cricket Tests", "url": "https://news.google.com/rss/search?q=cricket+test+OR+ODI+OR+T20&hl=en-US&gl=US&ceid=US:en", "category": "cricket", "tag": "International"},
+    {"name": "Google News · IPL Cricket", "url": "https://news.google.com/rss/search?q=IPL+cricket+%22Indian+Premier+League%22&hl=en-US&gl=US&ceid=US:en", "category": "cricket", "tag": "IPL"},
+    {"name": "Google News · Women's Cricket", "url": "https://news.google.com/rss/search?q=%22women%27s+cricket%22+OR+WPL&hl=en-US&gl=US&ceid=US:en", "category": "cricket", "tag": "WPL"},
+    # Baseball — MLB
+    {"name": "Google News · MLB", "url": "https://news.google.com/rss/search?q=MLB+baseball&hl=en-US&gl=US&ceid=US:en", "category": "baseball", "tag": "MLB"},
+    # Hockey — NHL + PWHL + Field
+    {"name": "Google News · NHL", "url": "https://news.google.com/rss/search?q=NHL+hockey&hl=en-US&gl=US&ceid=US:en", "category": "hockey", "tag": "NHL"},
+    {"name": "Google News · PWHL", "url": "https://news.google.com/rss/search?q=PWHL+%22Professional+Women%27s+Hockey%22&hl=en-US&gl=US&ceid=US:en", "category": "hockey", "tag": "PWHL"},
+    {"name": "Google News · Field Hockey", "url": "https://news.google.com/rss/search?q=%22field+hockey%22+OR+FIH&hl=en-US&gl=US&ceid=US:en", "category": "hockey", "tag": "Field Hockey"},
+    # Tennis — ATP / WTA / Slams
+    {"name": "Google News · ATP Tennis", "url": "https://news.google.com/rss/search?q=ATP+tennis+OR+%22Grand+Slam%22+tennis&hl=en-US&gl=US&ceid=US:en", "category": "tennis", "tag": "ATP"},
+    {"name": "Google News · WTA Tennis", "url": "https://news.google.com/rss/search?q=WTA+tennis&hl=en-US&gl=US&ceid=US:en", "category": "tennis", "tag": "WTA"},
+    # Empty sports — now backed by Google News
+    {"name": "Google News · Table Tennis", "url": "https://news.google.com/rss/search?q=%22table+tennis%22+OR+ITTF+OR+WTT&hl=en-US&gl=US&ceid=US:en", "category": "tabletennis", "tag": "Table Tennis"},
+    {"name": "Google News · Badminton", "url": "https://news.google.com/rss/search?q=badminton+BWF&hl=en-US&gl=US&ceid=US:en", "category": "badminton", "tag": "Badminton"},
+    {"name": "Google News · Surfing", "url": "https://news.google.com/rss/search?q=surfing+%22World+Surf+League%22+OR+WSL&hl=en-US&gl=US&ceid=US:en", "category": "surfing", "tag": "WSL"},
+    # Other sports backstops
+    {"name": "Google News · Volleyball", "url": "https://news.google.com/rss/search?q=volleyball+FIVB+OR+%22Nations+League%22&hl=en-US&gl=US&ceid=US:en", "category": "volleyball", "tag": "FIVB"},
+    {"name": "Google News · Handball", "url": "https://news.google.com/rss/search?q=handball+IHF+OR+EHF&hl=en-US&gl=US&ceid=US:en", "category": "handball", "tag": "Global"},
+    {"name": "Google News · Gymnastics", "url": "https://news.google.com/rss/search?q=gymnastics+%22world+championships%22+OR+FIG&hl=en-US&gl=US&ceid=US:en", "category": "gymnastics", "tag": "FIG"},
+    {"name": "Google News · Martial Arts", "url": "https://news.google.com/rss/search?q=karate+OR+taekwondo+OR+%22jiu-jitsu%22+OR+judo&hl=en-US&gl=US&ceid=US:en", "category": "martial", "tag": "Martial"},
+    {"name": "Google News · Rugby Union", "url": "https://news.google.com/rss/search?q=rugby+%22Six+Nations%22+OR+%22URC%22+OR+%22Top+14%22&hl=en-US&gl=US&ceid=US:en", "category": "rugby", "tag": "Rugby"},
+    {"name": "Google News · MMA / UFC", "url": "https://news.google.com/rss/search?q=UFC+MMA+OR+%22ONE+Championship%22&hl=en-US&gl=US&ceid=US:en", "category": "mma", "tag": "UFC"},
+    {"name": "Google News · Boxing", "url": "https://news.google.com/rss/search?q=boxing+%22world+title%22+OR+%22fight+night%22&hl=en-US&gl=US&ceid=US:en", "category": "boxing", "tag": "Pro"},
+    {"name": "Google News · Wrestling", "url": "https://news.google.com/rss/search?q=wrestling+freestyle+OR+%22Greco-Roman%22+OR+UWW&hl=en-US&gl=US&ceid=US:en", "category": "wrestling", "tag": "UWW"},
+    {"name": "Google News · Swimming", "url": "https://news.google.com/rss/search?q=swimming+%22world+championships%22+OR+FINA+OR+WorldAquatics&hl=en-US&gl=US&ceid=US:en", "category": "swimming", "tag": "World Aquatics"},
+    {"name": "Google News · Skiing/Snowboard", "url": "https://news.google.com/rss/search?q=skiing+FIS+OR+%22World+Cup%22+ski+OR+snowboarding&hl=en-US&gl=US&ceid=US:en", "category": "skiing", "tag": "FIS"},
+    {"name": "Google News · Cycling", "url": "https://news.google.com/rss/search?q=cycling+UCI+OR+%22Tour+de+France%22+OR+Giro&hl=en-US&gl=US&ceid=US:en", "category": "cycling", "tag": "UCI"},
+    {"name": "Google News · Golf", "url": "https://news.google.com/rss/search?q=golf+PGA+OR+%22DP+World+Tour%22+OR+LPGA&hl=en-US&gl=US&ceid=US:en", "category": "golf", "tag": "PGA"},
+    {"name": "Google News · F1 Motorsport", "url": "https://news.google.com/rss/search?q=%22Formula+1%22+OR+F1+OR+MotoGP&hl=en-US&gl=US&ceid=US:en", "category": "motorsports", "tag": "F1"},
+    {"name": "Google News · Esports", "url": "https://news.google.com/rss/search?q=esports+%22League+of+Legends%22+OR+Valorant+OR+CS2&hl=en-US&gl=US&ceid=US:en", "category": "esports", "tag": "Esports"},
+    {"name": "Google News · Trail/Ultra Running", "url": "https://news.google.com/rss/search?q=%22trail+running%22+OR+%22ultra+marathon%22+OR+UTMB&hl=en-US&gl=US&ceid=US:en", "category": "trail", "tag": "Ultra"},
+    {"name": "Google News · Running", "url": "https://news.google.com/rss/search?q=running+%22world+athletics%22+OR+marathon&hl=en-US&gl=US&ceid=US:en", "category": "running", "tag": "Running"},
+    # MARATHONS — dedicated category for World Majors + headline marathons
+    {"name": "Google News · World Marathon Majors", "url": "https://news.google.com/rss/search?q=marathon+%22London%22+OR+%22Berlin%22+OR+%22New+York%22+OR+%22Tokyo%22+OR+%22Boston%22+OR+%22Chicago%22&hl=en-US&gl=US&ceid=US:en", "category": "marathon", "tag": "Majors"},
+    {"name": "Google News · Marathon Results", "url": "https://news.google.com/rss/search?q=marathon+%22race+results%22+OR+%22course+record%22+OR+%22world+record%22&hl=en-US&gl=US&ceid=US:en", "category": "marathon", "tag": "Results"},
+    {"name": "Google News · Marathon Training", "url": "https://news.google.com/rss/search?q=marathon+training+OR+%22marathon+prep%22+OR+%22marathon+plan%22&hl=en-US&gl=US&ceid=US:en", "category": "marathon", "tag": "Training"},
+    {"name": "iRunFar Marathon", "url": "https://www.irunfar.com/feed", "category": "marathon", "tag": "iRunFar"},
+    {"name": "Trail Runner Magazine", "url": "https://www.trailrunnermag.com/feed", "category": "marathon", "tag": "TRM"},
 ]
 
 # Fallback hero images per category (used when an RSS item has no image).
@@ -196,6 +259,7 @@ FALLBACK_IMAGES = {
     "cricket": "https://images.pexels.com/photos/3628912/pexels-photo-3628912.jpeg?auto=compress&cs=tinysrgb&w=800",
     "baseball": "https://images.pexels.com/photos/1308713/pexels-photo-1308713.jpeg?auto=compress&cs=tinysrgb&w=800",
     "hockey": "https://images.pexels.com/photos/47730/the-ice-cold-ice-skating-ice-rink-47730.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "marathon": "https://images.pexels.com/photos/2774547/pexels-photo-2774547.jpeg?auto=compress&cs=tinysrgb&w=800",
     "niche": "https://images.pexels.com/photos/2402771/pexels-photo-2402771.jpeg?auto=compress&cs=tinysrgb&w=800",
 }
 
@@ -203,7 +267,7 @@ CATEGORIES = [
     "football", "basketball", "soccer", "running", "trail", "motorsports", "esports",
     "tennis", "volleyball", "tabletennis", "rugby", "golf", "badminton", "boxing",
     "swimming", "cycling", "wrestling", "mma", "handball", "gymnastics", "skiing",
-    "surfing", "martial", "cricket", "baseball", "hockey", "niche",
+    "surfing", "martial", "cricket", "baseball", "hockey", "marathon", "niche",
 ]
 
 
@@ -274,30 +338,65 @@ def _parse_published(entry) -> datetime:
 
 
 async def _fetch_feed(source: dict) -> List[dict]:
-    """Fetch and parse a single feed in a thread (feedparser is sync)."""
-    loop = asyncio.get_event_loop()
+    """Fetch via async httpx (concurrency-safe), then parse with feedparser."""
+    raw: Optional[bytes] = None
     try:
-        parsed = await asyncio.wait_for(
-            loop.run_in_executor(None, lambda: feedparser.parse(source["url"])),
-            timeout=10.0,
-        )
-    except (asyncio.TimeoutError, Exception) as exc:
+        async with httpx.AsyncClient(
+            timeout=15.0,
+            follow_redirects=True,
+            headers={
+                "User-Agent": "Mozilla/5.0 (compatible; WSDBot/1.0; +https://worldsportsdaily.com)",
+                "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*",
+            },
+        ) as http:
+            r = await http.get(source["url"])
+            if r.status_code == 200:
+                raw = r.content
+    except Exception as exc:
         logger.warning("Feed fetch failed/timeout %s: %s", source["url"], exc)
         return []
 
+    if not raw:
+        return []
+
+    loop = asyncio.get_event_loop()
+    try:
+        parsed = await loop.run_in_executor(None, lambda: feedparser.parse(raw))
+    except Exception as exc:
+        logger.warning("Feed parse failed %s: %s", source["url"], exc)
+        return []
+
+    is_google_news = "news.google.com" in source["url"]
     items: List[dict] = []
-    for entry in parsed.entries[:15]:
+    for entry in parsed.entries[:25 if is_google_news else 15]:
         link = entry.get("link")
         title = (entry.get("title") or "").strip()
         if not link or not title:
             continue
+
+        # Google News RSS items carry the original publisher inside `entry.source.title`.
+        # Surface that so attribution is to the real outlet (BBC, ESPN, Reuters, …),
+        # not "Google News · NFL". Falls back to the feed's own name when missing.
+        display_source = source["name"]
+        if is_google_news:
+            src_obj = entry.get("source")
+            if src_obj:
+                publisher = src_obj.get("title") if isinstance(src_obj, dict) else getattr(src_obj, "title", None)
+                if publisher:
+                    display_source = publisher.strip()
+            # Strip the trailing " - Publisher" that Google News appends to titles.
+            if " - " in title:
+                head, tail = title.rsplit(" - ", 1)
+                if len(tail) <= 50 and head:
+                    title = head.strip()
+
         items.append(
             {
                 "id": _stable_id(link),
                 "headline": title,
                 "url": link,
                 "image": _extract_image(entry, source["category"]),
-                "source": source["name"],
+                "source": display_source,
                 "tag": source["tag"],
                 "category": source["category"],
                 "published_at": _parse_published(entry).isoformat(),

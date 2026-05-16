@@ -149,11 +149,16 @@ With backend category mapping + variant dropdowns:
 
 ## Recommendations + V1 launch to-do list (ordered, pruned of dead/redundant items)
 
-### ✅ Just completed (Iter 6 — May 15 evening session)
-- **P0 ✅ Cookie / Consent Banner** — GDPR + CCPA aware, two-button (Accept all / Reject non-essential), persists in `localStorage` (`wsd_cookie_consent`), links inline to Privacy view, dismisses on choice and stays dismissed across reloads.
-- **P0 ✅ SEO basics** — `<meta description>`, keywords, robots, canonical, full Open Graph + Twitter Card tags, JSON-LD `NewsMediaOrganization` schema in `/app/frontend/public/index.html`. Static `/app/frontend/public/robots.txt` + `/app/frontend/public/sitemap.xml` (27 URL entries) served at root.
-- **P0 ✅ Search bar** — wired into masthead under tagline. Submits to `GET /api/news?q=…` (case-insensitive substring on title; already implemented backend-side with `re.escape`). Renders "Search · {q}" chip in stream head; chip ✕ and SearchBar ✕ both clear. Drops the category filter while searching so results span every sport.
-- **P0 ✅ AI Headline Re-classifier** — Claude Haiku 4.5 via Emergent LLM key (`claude-haiku-4-5-20251001`). Pulls up to 25 "niche" (BBC Sport / Guardian Sport catch-all) headlines per refresh, returns `{category, why_matters}` JSON, persists `enriched: true` so each headline is processed once. Prompt explicitly distinguishes British "football" (→ soccer) from American football. Manually verified: Premier League / Bundesliga / Champions League headlines now correctly bucket into `soccer`; PGA Championship into `golf`. "Why it matters" blurb renders inline under the headline with a yellow accent strip. New endpoint `POST /api/news/reclassify?limit=N` for manual trigger. Reclassifier also fires automatically as a background task after every scheduled or manual refresh.
+### 🚀 Just completed (Iter 7 — May 16, content density push)
+- **Diagnosed the "no content" issue**: Most of the official-league RSS URLs the Excel sheet listed are DEAD (NBA, NFL, NHL, MLB, Premier League, LaLiga, MLS, ITTF, BWF, PGA Tour all return 0 entries — they don't actually publish RSS at those paths anymore).
+- **Universal fix — Google News RSS layer**: Added 35 Google News topic-search feeds (one per sport + sub-topic like NBA, Premier League, IPL, Champions League, WNBA, PWHL, World Marathon Majors, …). Each returns ~100 fresh headlines from real publishers worldwide. Total feeds 84 → 129.
+- **Async fetch rewrite**: `_fetch_feed` now uses `httpx.AsyncClient` (with browser UA + Accept headers) to download the feed bytes, then hands the bytes to `feedparser.parse` in a thread. Eliminates the thread-pool starvation that was killing Google News on the previous run.
+- **Publisher attribution preserved**: For Google News items, `entry.source.title` is read out so the displayed source is the actual publisher (Mashable, NYT, BBC, Reuters, …), not "Google News · NFL". The trailing " - Publisher" that Google News appends to titles is also stripped. This is critical for the DoorDash-menu business model.
+- **Content surge**: 944 → **2,451 articles** (+159%). Every previously-empty category (table tennis, badminton, surfing) now has 25 headlines. Hockey 46 → 128. Cricket 30 → 107. Marathons new at 82. AI reclassifier re-tagged 30 niche headlines.
+- **New `marathon` category + Marathons panel**: 26 sports → 27. Dedicated tab with 32-race 2026 calendar (8 World Marathon Majors + 24 international) — Tokyo, Boston, London, Berlin, Chicago, NYC + Sydney, Cape Town, Valencia, Paris, Rome, Hamburg, Rotterdam, Shanghai, Seoul, Osaka, Rio, LA, Toronto, Lisbon, Mumbai, Madrid, Stockholm, Vienna, Dublin, Beijing, Honolulu, Santiago, Singapore, Copenhagen, Addis Ababa. Each row links to the race's own page.
+
+### ✅ Previously completed (Iter 6 — May 15 evening session)
+- Cookie / Consent Banner, SEO basics (robots, sitemap, OG, JSON-LD), Search bar, AI Headline Re-classifier (Claude Haiku via Emergent LLM key).
 
 ### 🚀 Remaining V1 launch to-do
 - **P0**: Lightweight admin view (key-protected) to read AdPartner applications without going into MongoDB directly.

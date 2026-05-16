@@ -62,6 +62,8 @@ const SPORTS = [
     variants: ["Shortboard", "Longboard", "Big Wave", "Stand-Up Paddle", "Bodyboarding"] },
   { id: "martial", label: "Martial Arts", cat: "martial", q: null,
     variants: ["Karate", "Taekwondo", "Judo", "Jiu-Jitsu", "Kung Fu", "Aikido", "Kickboxing"] },
+  { id: "marathon", label: "Marathons", cat: "marathon", q: null, newBadge: true,
+    variants: ["World Majors", "Berlin", "London", "Boston", "New York", "Chicago", "Tokyo", "Sydney", "Paris", "Tokyo", "Half Marathon"] },
 ];
 
 const GTWS_RACES = [
@@ -80,6 +82,43 @@ const GTWS_ATHLETES = [
   { name: "Elhousine Elazzaoui", country: "🇲🇦 Morocco", note: "Reigning men's series champion · four wins last season" },
   { name: "Sophia Laukli", country: "🇺🇸 USA", note: "World Cup skier turned trail dominator" },
   { name: "Kilian Jornet", country: "🇪🇸 Spain", note: "The face of mountain running — wherever he toes the line, cameras follow" },
+];
+
+/* World Marathon Majors + headline international marathons. Sourced from
+   the user's content-DB spreadsheet (May 15). Dates are 2026 editions. */
+const MARATHON_RACES = [
+  { date: "Apr 20", name: "Boston Marathon", country: "🇺🇸 USA", tier: "World Major", url: "https://www.baa.org" },
+  { date: "Apr 26", name: "TCS London Marathon", country: "🇬🇧 UK", tier: "World Major", url: "https://www.tcslondonmarathon.com" },
+  { date: "Sep 21", name: "BMW Berlin Marathon", country: "🇩🇪 Germany", tier: "World Major", url: "https://www.bmw-berlin-marathon.com" },
+  { date: "Oct 12", name: "Bank of America Chicago Marathon", country: "🇺🇸 USA", tier: "World Major", url: "https://www.chicagomarathon.com" },
+  { date: "Nov 02", name: "TCS New York City Marathon", country: "🇺🇸 USA", tier: "World Major", url: "https://www.nyrr.org" },
+  { date: "Mar 01", name: "Tokyo Marathon", country: "🇯🇵 Japan", tier: "World Major", url: "https://www.marathon.tokyo" },
+  { date: "Aug 31", name: "TCS Sydney Marathon", country: "🇦🇺 Australia", tier: "World Major Candidate", url: "https://www.tcssydneymarathon.com" },
+  { date: "Oct 19", name: "Cape Town Marathon", country: "🇿🇦 South Africa", tier: "World Major Candidate", url: "https://www.capetownmarathon.com" },
+  { date: "Dec 06", name: "Valencia Marathon", country: "🇪🇸 Spain", tier: "International", url: "https://www.valenciaciudaddelrunning.com" },
+  { date: "Apr 12", name: "Schneider Electric Paris Marathon", country: "🇫🇷 France", tier: "International", url: "https://www.schneiderelectricparismarathon.com" },
+  { date: "Mar 22", name: "Rome Marathon", country: "🇮🇹 Italy", tier: "International", url: "https://www.maratonadiroma.it" },
+  { date: "Apr 19", name: "Hamburg Marathon", country: "🇩🇪 Germany", tier: "International", url: "https://www.hamburg-marathon.de" },
+  { date: "Apr 05", name: "NN Rotterdam Marathon", country: "🇳🇱 Netherlands", tier: "International", url: "https://www.rotterdammarathon.com" },
+  { date: "Oct 18", name: "Manchester Marathon", country: "🇬🇧 UK", tier: "International", url: "https://www.manchestermarathon.com" },
+  { date: "Nov 29", name: "Shanghai Marathon", country: "🇨🇳 China", tier: "International", url: "https://www.shanghaimarathon.com" },
+  { date: "Mar 15", name: "Seoul Marathon", country: "🇰🇷 South Korea", tier: "International", url: "https://www.seoul-marathon.com" },
+  { date: "Feb 22", name: "Osaka Marathon", country: "🇯🇵 Japan", tier: "International", url: "https://www.osaka-marathon.com" },
+  { date: "Jun 14", name: "Rio Marathon", country: "🇧🇷 Brazil", tier: "International", url: "https://www.maratonadorio.com" },
+  { date: "Mar 15", name: "Los Angeles Marathon", country: "🇺🇸 USA", tier: "International", url: "https://www.lamarathon.com" },
+  { date: "Oct 18", name: "Toronto Waterfront Marathon", country: "🇨🇦 Canada", tier: "International", url: "https://www.torontowaterfrontmarathon.com" },
+  { date: "Oct 11", name: "Maratona de Lisboa", country: "🇵🇹 Portugal", tier: "International", url: "https://www.maratonadelisboa.com" },
+  { date: "Jan 18", name: "Tata Mumbai Marathon", country: "🇮🇳 India", tier: "International", url: "https://www.tatamumbaimarathon.com" },
+  { date: "Apr 26", name: "EDP Madrid Marathon", country: "🇪🇸 Spain", tier: "International", url: "https://www.madrid-marathon.com" },
+  { date: "Jun 06", name: "ASICS Stockholm Marathon", country: "🇸🇪 Sweden", tier: "International", url: "https://www.stockholmmarathon.se" },
+  { date: "Apr 12", name: "Vienna City Marathon", country: "🇦🇹 Austria", tier: "International", url: "https://www.viennacitymarathon.com" },
+  { date: "Oct 25", name: "Dublin Marathon", country: "🇮🇪 Ireland", tier: "International", url: "https://www.dublinmarathon.ie" },
+  { date: "Nov 01", name: "Beijing Marathon", country: "🇨🇳 China", tier: "International", url: "https://www.beijingmarathon.com" },
+  { date: "Dec 13", name: "Honolulu Marathon", country: "🇺🇸 USA", tier: "International", url: "https://www.honolulumarathon.org" },
+  { date: "Apr 05", name: "Maratón de Santiago", country: "🇨🇱 Chile", tier: "International", url: "https://www.maratondesantiago.com" },
+  { date: "Dec 07", name: "Standard Chartered Singapore Marathon", country: "🇸🇬 Singapore", tier: "International", url: "https://www.singaporemarathon.com" },
+  { date: "Sep 27", name: "Copenhagen Marathon", country: "🇩🇰 Denmark", tier: "International", url: "https://www.copenhagenmarathon.dk" },
+  { date: "Oct 25", name: "Addis Ababa Marathon", country: "🇪🇹 Ethiopia", tier: "International", url: "https://www.addismarathon.com" },
 ];
 
 const timeAgo = (iso) => {
@@ -327,6 +366,67 @@ function GTWSPanel() {
             ))}
           </ul>
           <div style={{ marginTop: 16 }}><AdSlot size="rectangle" network="google" /></div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── MARATHONS PANEL ─── 2026 World Marathon Majors + global calendar.
+   Renders when the Marathons tab is active. Mirrors the GTWS data pattern. */
+function MarathonsPanel() {
+  // Sort by month/day (treat MMM DD strings as comparable via index)
+  const sorted = [...MARATHON_RACES].sort((a, b) => {
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const parse = (s) => {
+      const [m, d] = s.split(" ");
+      return months.indexOf(m) * 31 + parseInt(d, 10);
+    };
+    return parse(a.date) - parse(b.date);
+  });
+  const majors = sorted.filter((r) => r.tier.startsWith("World Major"));
+  const intl = sorted.filter((r) => !r.tier.startsWith("World Major"));
+  return (
+    <section className="gtws-panel marathons-panel" data-testid="marathons-panel">
+      <div className="gtws-head">
+        <div>
+          <div className="gtws-pretitle">Featured event series · 26.2 miles</div>
+          <h2 className="gtws-title">World Marathon Majors · 2026 Calendar</h2>
+          <p className="gtws-sub">The six majors plus the international circuit — from Tokyo and Boston to Cape Town and Mumbai. Every link goes to the race's own page.</p>
+        </div>
+        <a className="gtws-cta" href="https://www.worldmarathonmajors.com" target="_blank" rel="noopener noreferrer" data-testid="marathons-wmm-btn">World Marathon Majors ↗</a>
+      </div>
+      <div className="gtws-grid">
+        <div className="gtws-col">
+          <h3>🏆 World Marathon Majors (+ Candidates)</h3>
+          <ul className="gtws-races">
+            {majors.map((r) => (
+              <li key={r.name + r.date}>
+                <div className="race-date">{r.date}</div>
+                <div className="race-body">
+                  <div className="race-name">{r.name}</div>
+                  <div className="race-meta">{r.country} · {r.tier}</div>
+                </div>
+                <a className="race-link" href={r.url} target="_blank" rel="noopener noreferrer" data-testid={`marathon-major-link-${r.name.replace(/\W+/g, "-").toLowerCase()}`}>Race site ↗</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="gtws-col">
+          <h3>🌍 International Marathon Calendar</h3>
+          <ul className="gtws-races">
+            {intl.map((r) => (
+              <li key={r.name + r.date}>
+                <div className="race-date">{r.date}</div>
+                <div className="race-body">
+                  <div className="race-name">{r.name}</div>
+                  <div className="race-meta">{r.country}</div>
+                </div>
+                <a className="race-link" href={r.url} target="_blank" rel="noopener noreferrer" data-testid={`marathon-intl-link-${r.name.replace(/\W+/g, "-").toLowerCase()}`}>Race site ↗</a>
+              </li>
+            ))}
+          </ul>
+          <div style={{ marginTop: 16 }}><AdSlot size="rectangle" network="microsoft" /></div>
         </div>
       </div>
     </section>
@@ -969,6 +1069,7 @@ function App() {
             <SportsReel activeSport={activeSport} onPickSport={pickSport} onPickVariant={pickVariant} />
 
             {activeSport === "trail" && <GTWSPanel />}
+            {activeSport === "marathon" && <MarathonsPanel />}
 
             <section className="d-streamhead" data-testid="streamhead">
               <h2>{pageTitle}</h2>
