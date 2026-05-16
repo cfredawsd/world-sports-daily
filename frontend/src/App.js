@@ -327,6 +327,105 @@ function SportsReel({ activeSport, onPickSport, onPickVariant }) {
   );
 }
 
+/* ─── FEATURED EVENTS PANEL — data-driven (replaces hardcoded GTWS) ───── */
+function FeaturedEventsPanel({ events }) {
+  if (!events || events.length === 0) return null;
+  return (
+    <>
+      {events.map((ev) => (
+        <section
+          key={ev.id}
+          className={`gtws-panel${ev.is_partner ? " gtws-partner" : ""}`}
+          data-testid={`featured-event-${ev.id}`}
+        >
+          <div className="gtws-head">
+            <div>
+              <div className="gtws-pretitle">{ev.pretitle}</div>
+              <h2 className="gtws-title">{ev.title}</h2>
+              <p className="gtws-sub">{ev.sub}</p>
+            </div>
+            <a
+              className="gtws-cta"
+              href={ev.cta_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid={`featured-event-cta-${ev.id}`}
+            >{ev.cta_label}</a>
+          </div>
+          <div className="gtws-grid">
+            <div className="gtws-col">
+              <h3>{ev.calendar_title}</h3>
+              <ul className="gtws-races">
+                {ev.calendar.map((r) => (
+                  <li key={(r.name || "") + (r.date || "")}>
+                    <div className="race-date">{r.date}</div>
+                    <div className="race-body">
+                      <div className="race-name">{r.name}</div>
+                      <div className="race-meta">{r.country}{r.tier ? ` · ${r.tier}` : ""}</div>
+                    </div>
+                    {r.url && (
+                      <a
+                        className="race-link"
+                        href={r.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid={`featured-race-link-${ev.id}-${(r.name || "").replace(/\W+/g, "-").toLowerCase()}`}
+                      >Details ↗</a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="gtws-col">
+              <h3>{ev.athletes_title}</h3>
+              <ul className="gtws-athletes">
+                {ev.athletes.map((a) => (
+                  <li key={a.name}>
+                    <div className="athlete-name">{a.name} <span className="athlete-flag">{a.country}</span></div>
+                    <div className="athlete-note">{a.note}</div>
+                  </li>
+                ))}
+              </ul>
+              <div style={{ marginTop: 16 }}><AdSlot size="rectangle" network="google" /></div>
+            </div>
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}
+
+/* ─── TRENDING STRIP — top-3 most-clicked in current sport (24h) ──────── */
+function TrendingStrip({ articles, sportLabel, onOpen }) {
+  if (!articles || articles.length === 0) return null;
+  const top3 = articles.slice(0, 3);
+  return (
+    <section className="trending-strip" data-testid="trending-strip">
+      <div className="trending-head">
+        <span className="trending-badge">🔥 Trending in {sportLabel}</span>
+        <span className="trending-sub">Top clicks · last 24h</span>
+      </div>
+      <div className="trending-list">
+        {top3.map((a, i) => (
+          <button
+            key={a.id}
+            type="button"
+            className="trending-item"
+            onClick={() => onOpen(a)}
+            data-testid={`trending-item-${i + 1}`}
+          >
+            <span className="trending-rank">{i + 1}</span>
+            <span className="trending-title">{a.headline}</span>
+            <span className="trending-meta">
+              {a.source}{a.clicks_24h > 0 ? ` · ${a.clicks_24h} clicks` : ""}
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* ─── GTWS POC PANEL (Trail) ───────────────────────────────────────────── */
 function GTWSPanel() {
   return (
@@ -937,6 +1036,8 @@ function App() {
   const [cookieConsent, setCookieConsent] = useState(() => {
     try { return localStorage.getItem("wsd_cookie_consent"); } catch { return null; }
   });
+  const [featuredEvents, setFeaturedEvents] = useState([]);
+  const [trending, setTrending] = useState([]);
 
   const sport = useMemo(() => SPORTS.find((s) => s.id === activeSport) || SPORTS[0], [activeSport]);
 
@@ -976,9 +1077,28 @@ function App() {
     try { const r = await axios.get(`${API}/scores/live`); setScores(r.data || []); } catch { /* noop */ }
   }, []);
 
+  const loadFeaturedEvents = useCallback(async (cat) => {
+    try {
+      const params = cat && cat !== "all" ? { category: cat } : {};
+      const r = await axios.get(`${API}/featured-events`, { params });
+      setFeaturedEvents(r.data || []);
+    } catch { setFeaturedEvents([]); }
+  }, []);
+
+  const loadTrending = useCallback(async (cat) => {
+    try {
+      const params = { limit: 3 };
+      if (cat && cat !== "all") params.category = cat;
+      const r = await axios.get(`${API}/news/most-visited`, { params });
+      setTrending(r.data || []);
+    } catch { setTrending([]); }
+  }, []);
+
   useEffect(() => { loadFeed(); }, [loadFeed]);
   useEffect(() => { loadFrontPage(); }, [loadFrontPage]);
   useEffect(() => { loadScores(); const id = setInterval(loadScores, 60_000); return () => clearInterval(id); }, [loadScores]);
+  useEffect(() => { loadFeaturedEvents(sport.cat); }, [loadFeaturedEvents, sport.cat]);
+  useEffect(() => { loadTrending(sport.cat); }, [loadTrending, sport.cat]);
 
   const registerClick = async (a) => { try { await axios.post(`${API}/news/click`, { article_id: a.id }); } catch { /* noop */ } };
   const openArticle = (a) => { registerClick(a); window.open(a.url, "_blank", "noopener,noreferrer"); };
@@ -1068,8 +1188,16 @@ function App() {
 
             <SportsReel activeSport={activeSport} onPickSport={pickSport} onPickVariant={pickVariant} />
 
-            {activeSport === "trail" && <GTWSPanel />}
             {activeSport === "marathon" && <MarathonsPanel />}
+            <FeaturedEventsPanel events={featuredEvents} />
+
+            {activeSport !== "all" && !searchQuery && (
+              <TrendingStrip
+                articles={trending}
+                sportLabel={sport.label}
+                onOpen={openArticle}
+              />
+            )}
 
             <section className="d-streamhead" data-testid="streamhead">
               <h2>{pageTitle}</h2>

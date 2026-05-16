@@ -567,27 +567,38 @@ async def get_news(category: Optional[str] = None, q: Optional[str] = None, limi
 
 
 @api_router.get("/news/most-visited", response_model=List[Article])
-async def most_visited(limit: int = 8):
+async def most_visited(limit: int = 8, category: Optional[str] = None):
+    """Most-clicked headlines in the last 24h. Optional category filter
+    powers the per-sport 'Trending in X' strip."""
+    if category and category != "all" and category not in CATEGORIES:
+        raise HTTPException(400, "Unknown category")
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
     pipeline = [
         {"$match": {"ts": {"$gte": cutoff}}},
         {"$group": {"_id": "$article_id", "n": {"$sum": 1}}},
         {"$sort": {"n": -1}},
-        {"$limit": limit},
+        {"$limit": limit * 5 if category else limit},
     ]
     top = [(d["_id"], d["n"]) async for d in db.clicks.aggregate(pipeline)]
-    if not top:
-        # Fallback: most recent across all categories
-        docs = await db.articles.find({}, {"_id": 0}).sort("published_at", -1).limit(limit).to_list(limit)
+    if top:
+        query = {"id": {"$in": [aid for aid, _ in top]}}
+        if category and category != "all":
+            query["category"] = category
+        docs = await db.articles.find(query, {"_id": 0}).to_list(limit * 5)
+        counts = dict(top)
+        id_order = {aid: i for i, (aid, _) in enumerate(top)}
         for d in docs:
-            d["clicks_24h"] = 0
-        return docs
-    id_order = {aid: i for i, (aid, _) in enumerate(top)}
-    docs = await db.articles.find({"id": {"$in": list(id_order)}}, {"_id": 0}).to_list(limit)
-    counts = dict(top)
+            d["clicks_24h"] = counts.get(d["id"], 0)
+        docs.sort(key=lambda d: id_order.get(d["id"], 9999))
+        docs = docs[:limit]
+        if docs:
+            return docs
+    # Fallback: most recent in the requested category (or globally) so the
+    # rail never empties out when nobody's clicked anything yet.
+    q = {"category": category} if category and category != "all" else {}
+    docs = await db.articles.find(q, {"_id": 0}).sort("published_at", -1).limit(limit).to_list(limit)
     for d in docs:
-        d["clicks_24h"] = counts.get(d["id"], 0)
-    docs.sort(key=lambda d: id_order[d["id"]])
+        d["clicks_24h"] = 0
     return docs
 
 
@@ -664,6 +675,170 @@ async def list_categories():
 
 
 # ---------------------------------------------------------------------------
+# Featured Events (data-driven GTWS-style panels)
+# ---------------------------------------------------------------------------
+# Renders the "Featured event series" panel on the matching sport tab. Today:
+# GTWS on /trail, UTMB World Series on /trail, IronMan on /running, Tour de
+# France on /cycling. Easy to extend — drop another doc in the collection.
+DEFAULT_FEATURED_EVENTS: List[dict] = [
+    {
+        "id": "gtws-2026",
+        "sport_category": "trail",
+        "pretitle": "Featured event series · WSD AdPartner POC",
+        "title": "Golden Trail World Series 2026",
+        "sub": "Trail running's most cinematic circuit — mountain stages, global field, live on YouTube. WSD is amplifying every stop.",
+        "cta_label": "Watch live on YouTube ↗",
+        "cta_url": "https://www.youtube.com/@GoldenTrailSeries",
+        "calendar_title": "2026 Race Calendar",
+        "calendar": [
+            {"date": "Mar 08", "name": "Warburton Trail Festival", "country": "🇦🇺 Australia", "tier": "National", "url": "https://goldentrailseries.com/"},
+            {"date": "Mar 22", "name": "Salomon EcoTrail Paris", "country": "🇫🇷 France", "tier": "National", "url": "https://goldentrailseries.com/"},
+            {"date": "May 17", "name": "Zegama – Aizkorri", "country": "🇪🇸 Spain", "tier": "World Series", "url": "https://goldentrailseries.com/"},
+            {"date": "May 24", "name": "Ledro Sky Trentino", "country": "🇮🇹 Italy", "tier": "World Series", "url": "https://goldentrailseries.com/"},
+            {"date": "Jul 05", "name": "Quebec Mega Trail", "country": "🇨🇦 Canada", "tier": "World Series", "url": "https://goldentrailseries.com/"},
+            {"date": "Aug 01", "name": "Salomon Pitz Alpine Glacier", "country": "🇦🇹 Austria", "tier": "World Series", "url": "https://goldentrailseries.com/"},
+            {"date": "Aug 08", "name": "Sierre-Zinal", "country": "🇨🇭 Switzerland", "tier": "World Series", "url": "https://goldentrailseries.com/"},
+            {"date": "Sep 20", "name": "Myoko Trail", "country": "🇯🇵 Japan", "tier": "World Series", "url": "https://goldentrailseries.com/"},
+            {"date": "Sep 27", "name": "Jinshanling Great Wall", "country": "🇨🇳 China", "tier": "World Series", "url": "https://goldentrailseries.com/"},
+            {"date": "Oct 24", "name": "Muju Trail — Grand Finale", "country": "🇰🇷 South Korea", "tier": "Finale", "url": "https://goldentrailseries.com/"},
+        ],
+        "athletes_title": "Athletes to watch",
+        "athletes": [
+            {"name": "Elhousine Elazzaoui", "country": "🇲🇦 Morocco", "note": "Reigning men's series champion · four wins last season"},
+            {"name": "Sophia Laukli", "country": "🇺🇸 USA", "note": "World Cup skier turned trail dominator"},
+            {"name": "Kilian Jornet", "country": "🇪🇸 Spain", "note": "The face of mountain running — wherever he toes the line, cameras follow"},
+        ],
+        "active": True,
+        "order": 10,
+        "is_partner": True,
+    },
+    {
+        "id": "utmb-2026",
+        "sport_category": "trail",
+        "pretitle": "Featured event · 100 miles · 10,000m climb",
+        "title": "UTMB World Series 2026",
+        "sub": "The ultimate ultra-trail circuit — from Mont-Blanc to Western States, qualifying races across six continents lead to one finale in Chamonix.",
+        "cta_label": "UTMB.world ↗",
+        "cta_url": "https://utmb.world",
+        "calendar_title": "2026 Headline Races",
+        "calendar": [
+            {"date": "Feb 21", "name": "Transgrancanaria", "country": "🇪🇸 Spain", "tier": "Major", "url": "https://utmb.world"},
+            {"date": "Apr 18", "name": "Mt Fuji 100", "country": "🇯🇵 Japan", "tier": "Major", "url": "https://utmb.world"},
+            {"date": "Apr 26", "name": "Madeira Island Ultra-Trail", "country": "🇵🇹 Portugal", "tier": "Major", "url": "https://utmb.world"},
+            {"date": "May 16", "name": "Mozart 100", "country": "🇦🇹 Austria", "tier": "Series", "url": "https://utmb.world"},
+            {"date": "Jun 27", "name": "Western States 100", "country": "🇺🇸 USA", "tier": "Major", "url": "https://www.wser.org"},
+            {"date": "Jul 11", "name": "Hardrock 100", "country": "🇺🇸 USA", "tier": "Major", "url": "https://hardrock100.com"},
+            {"date": "Aug 28", "name": "UTMB Mont-Blanc Finale", "country": "🇫🇷 France", "tier": "World Final", "url": "https://montblanc.utmb.world"},
+            {"date": "Nov 28", "name": "Ultra-Trail Cape Town", "country": "🇿🇦 South Africa", "tier": "Major", "url": "https://www.ultratrailcapetown.com"},
+        ],
+        "athletes_title": "Names to know",
+        "athletes": [
+            {"name": "Courtney Dauwalter", "country": "🇺🇸 USA", "note": "Three-time UTMB champion — the gold standard in ultra"},
+            {"name": "Jim Walmsley", "country": "🇺🇸 USA", "note": "First American to win UTMB Mont-Blanc"},
+            {"name": "Katie Schide", "country": "🇺🇸 USA", "note": "Back-to-back UTMB Mont-Blanc winner"},
+        ],
+        "active": True,
+        "order": 20,
+    },
+    {
+        "id": "ironman-2026",
+        "sport_category": "running",
+        "pretitle": "Featured event series · Swim · Bike · Run",
+        "title": "IRONMAN World Championship 2026",
+        "sub": "140.6 miles. One day. The world's most iconic endurance test, with regional qualifiers across 50+ countries leading to Kona and Nice.",
+        "cta_label": "ironman.com ↗",
+        "cta_url": "https://www.ironman.com",
+        "calendar_title": "2026 Marquee Races",
+        "calendar": [
+            {"date": "Mar 22", "name": "IRONMAN South Africa", "country": "🇿🇦 South Africa", "tier": "Pro Series", "url": "https://www.ironman.com"},
+            {"date": "May 10", "name": "IRONMAN Lanzarote", "country": "🇪🇸 Spain", "tier": "Pro Series", "url": "https://www.ironman.com"},
+            {"date": "Jun 28", "name": "IRONMAN Frankfurt", "country": "🇩🇪 Germany", "tier": "European Championship", "url": "https://www.ironman.com"},
+            {"date": "Jul 26", "name": "IRONMAN Lake Placid", "country": "🇺🇸 USA", "tier": "Pro Series", "url": "https://www.ironman.com"},
+            {"date": "Sep 12", "name": "IRONMAN World Championship — Nice", "country": "🇫🇷 France", "tier": "Women's World", "url": "https://www.ironman.com"},
+            {"date": "Oct 10", "name": "IRONMAN World Championship — Kona", "country": "🇺🇸 USA", "tier": "Men's World", "url": "https://www.ironman.com"},
+        ],
+        "athletes_title": "Athletes to watch",
+        "athletes": [
+            {"name": "Lucy Charles-Barclay", "country": "🇬🇧 UK", "note": "Reigning women's world champion"},
+            {"name": "Sam Laidlow", "country": "🇫🇷 France", "note": "2023 men's world champion on home soil"},
+            {"name": "Kristian Blummenfelt", "country": "🇳🇴 Norway", "note": "Olympic + Ironman gold, the most complete triathlete on the circuit"},
+        ],
+        "active": True,
+        "order": 30,
+    },
+    {
+        "id": "tdf-2026",
+        "sport_category": "cycling",
+        "pretitle": "Featured event series · Le Grand Boucle",
+        "title": "Tour de France 2026",
+        "sub": "21 stages. 3,500 km. The most-watched annual sporting event in the world. Yellow jersey, green jersey, polka-dot — every stage is a story.",
+        "cta_label": "letour.fr ↗",
+        "cta_url": "https://www.letour.fr/en/",
+        "calendar_title": "2026 Key Stages",
+        "calendar": [
+            {"date": "Jul 04", "name": "Stage 1 — Grand Départ Barcelona", "country": "🇪🇸 Spain", "tier": "Sprint", "url": "https://www.letour.fr/en/"},
+            {"date": "Jul 11", "name": "Stage 8 — First Pyrenees Mountain", "country": "🇫🇷 France", "tier": "Mountain", "url": "https://www.letour.fr/en/"},
+            {"date": "Jul 17", "name": "Stage 13 — Mont Ventoux", "country": "🇫🇷 France", "tier": "Iconic Climb", "url": "https://www.letour.fr/en/"},
+            {"date": "Jul 22", "name": "Stage 18 — Alpe d'Huez", "country": "🇫🇷 France", "tier": "Queen Stage", "url": "https://www.letour.fr/en/"},
+            {"date": "Jul 24", "name": "Stage 20 — Final Time Trial", "country": "🇫🇷 France", "tier": "ITT", "url": "https://www.letour.fr/en/"},
+            {"date": "Jul 26", "name": "Stage 21 — Champs-Élysées Paris", "country": "🇫🇷 France", "tier": "Finale", "url": "https://www.letour.fr/en/"},
+        ],
+        "athletes_title": "Names to know",
+        "athletes": [
+            {"name": "Tadej Pogačar", "country": "🇸🇮 Slovenia", "note": "Reigning champion · the most dominant GC rider of his generation"},
+            {"name": "Jonas Vingegaard", "country": "🇩🇰 Denmark", "note": "Two-time winner · the pure climber chasing yellow #3"},
+            {"name": "Remco Evenepoel", "country": "🇧🇪 Belgium", "note": "Olympic time trial champion · the wildcard in the GC battle"},
+        ],
+        "active": True,
+        "order": 40,
+    },
+]
+
+
+class FeaturedEvent(BaseModel):
+    id: str
+    sport_category: str
+    pretitle: str
+    title: str
+    sub: str
+    cta_label: str
+    cta_url: str
+    calendar_title: str
+    calendar: List[dict]
+    athletes_title: str
+    athletes: List[dict]
+    active: bool = True
+    order: int = 100
+    is_partner: bool = False
+
+
+async def _seed_featured_events() -> int:
+    """Insert default events if the collection is empty. Idempotent."""
+    if await db.featured_events.count_documents({}) > 0:
+        return 0
+    await db.featured_events.insert_many([dict(e) for e in DEFAULT_FEATURED_EVENTS])
+    return len(DEFAULT_FEATURED_EVENTS)
+
+
+@api_router.get("/featured-events", response_model=List[FeaturedEvent])
+async def list_featured_events(category: Optional[str] = None):
+    """List active featured-event panels. Optional category filter renders only
+    panels for the active sport tab."""
+    q: dict = {"active": True}
+    if category and category != "all":
+        q["sport_category"] = category
+    docs = await db.featured_events.find(q, {"_id": 0}).sort("order", 1).to_list(50)
+    return docs
+
+
+@api_router.post("/featured-events/seed")
+async def seed_featured_events():
+    """Manual seed trigger for fresh DBs (also called at startup)."""
+    n = await _seed_featured_events()
+    return {"ok": True, "inserted": n}
+
+
+# ---------------------------------------------------------------------------
 # Live scores (TheSportsDB free tier, key "123")
 # ---------------------------------------------------------------------------
 SPORTSDB_BASE = "https://www.thesportsdb.com/api/v1/json/3"
@@ -733,6 +908,11 @@ async def on_startup():
     await db.clicks.create_index("article_id")
     await db.clicks.create_index("ts")
     await db.adpartner_applications.create_index("submitted_at")
+    await db.featured_events.create_index("id", unique=True)
+    await db.featured_events.create_index([("sport_category", 1), ("order", 1)])
+    seeded = await _seed_featured_events()
+    if seeded:
+        logger.info("Seeded %d featured events", seeded)
 
     count = await db.articles.count_documents({})
     if count == 0:

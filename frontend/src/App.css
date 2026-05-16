@@ -1673,3 +1673,92 @@ a {
     margin-right: 6px;
 }
 
+/* ---------- Featured event panel — partner highlight ---------- */
+.gtws-panel.gtws-partner {
+    border-left: 6px solid var(--lane);
+}
+.gtws-panel.gtws-partner .gtws-pretitle {
+    color: var(--signal);
+    font-weight: 600;
+}
+
+/* ---------- Trending in [Sport] strip ---------- */
+.trending-strip {
+    margin: 12px 0 18px;
+    padding: 10px 14px;
+    background: linear-gradient(90deg, rgba(255, 48, 36, 0.06), rgba(255, 210, 59, 0.06) 60%, transparent);
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+}
+.trending-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.trending-badge {
+    font-family: "Bebas Neue", "Inter", sans-serif;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: var(--signal);
+    text-transform: uppercase;
+}
+.trending-sub {
+    font-family: "DM Mono", monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+.trending-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+@media (max-width: 860px) {
+    .trending-list { grid-template-columns: 1fr; gap: 6px; }
+}
+.trending-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+    row-gap: 2px;
+    align-items: start;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--signal);
+    box-shadow: 2px 2px 0 var(--ink);
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.trending-item:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+.trending-rank {
+    grid-row: span 2;
+    font-family: "Bebas Neue", "Inter", sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--signal);
+    align-self: center;
+    padding-right: 4px;
+    border-right: 1px solid var(--rule);
+}
+.trending-title {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.25;
+    color: var(--ink);
+}
+.trending-meta {
+    font-family: "DM Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+}

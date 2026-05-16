@@ -149,35 +149,37 @@ With backend category mapping + variant dropdowns:
 
 ## Recommendations + V1 launch to-do list (ordered, pruned of dead/redundant items)
 
-### 🚀 Just completed (Iter 7 — May 16, content density push)
-- **Diagnosed the "no content" issue**: Most of the official-league RSS URLs the Excel sheet listed are DEAD (NBA, NFL, NHL, MLB, Premier League, LaLiga, MLS, ITTF, BWF, PGA Tour all return 0 entries — they don't actually publish RSS at those paths anymore).
-- **Universal fix — Google News RSS layer**: Added 35 Google News topic-search feeds (one per sport + sub-topic like NBA, Premier League, IPL, Champions League, WNBA, PWHL, World Marathon Majors, …). Each returns ~100 fresh headlines from real publishers worldwide. Total feeds 84 → 129.
-- **Async fetch rewrite**: `_fetch_feed` now uses `httpx.AsyncClient` (with browser UA + Accept headers) to download the feed bytes, then hands the bytes to `feedparser.parse` in a thread. Eliminates the thread-pool starvation that was killing Google News on the previous run.
-- **Publisher attribution preserved**: For Google News items, `entry.source.title` is read out so the displayed source is the actual publisher (Mashable, NYT, BBC, Reuters, …), not "Google News · NFL". The trailing " - Publisher" that Google News appends to titles is also stripped. This is critical for the DoorDash-menu business model.
-- **Content surge**: 944 → **2,451 articles** (+159%). Every previously-empty category (table tennis, badminton, surfing) now has 25 headlines. Hockey 46 → 128. Cricket 30 → 107. Marathons new at 82. AI reclassifier re-tagged 30 niche headlines.
-- **New `marathon` category + Marathons panel**: 26 sports → 27. Dedicated tab with 32-race 2026 calendar (8 World Marathon Majors + 24 international) — Tokyo, Boston, London, Berlin, Chicago, NYC + Sydney, Cape Town, Valencia, Paris, Rome, Hamburg, Rotterdam, Shanghai, Seoul, Osaka, Rio, LA, Toronto, Lisbon, Mumbai, Madrid, Stockholm, Vienna, Dublin, Beijing, Honolulu, Santiago, Singapore, Copenhagen, Addis Ababa. Each row links to the race's own page.
+### 🚀 Just completed (Iter 8 — May 16, P1 batch)
+- **`/api/featured-events`** — data-driven panels replace the hardcoded GTWS block. New collection `featured_events` (auto-seeded at startup, idempotent). 4 events ship by default:
+  - GTWS 2026 (trail, partner-highlighted with yellow accent strip)
+  - UTMB World Series 2026 (trail)
+  - IRONMAN World Championship 2026 (running)
+  - Tour de France 2026 (cycling)
+  Each has pretitle, title, sub, CTA, calendar (N races with date/name/country/tier/url), athletes (name/country/note), is_partner flag, ordering. Frontend `<FeaturedEventsPanel />` reads the API on every sport switch and renders the matching event(s) for the active tab. Add a new league/event without code: just `db.featured_events.insert_one({...})`. New endpoint `POST /api/featured-events/seed` for fresh DB resets.
+- **"Trending in [Sport]" strip** — top-3 most-clicked headlines (24h) for the current sport, rendered as 3 numbered cards with hover lift, signal-red rank, source + click count. Falls back to most-recent in category when click history is empty so the rail never blanks. Hidden on the home (All) tab and while searching. Endpoint `GET /api/news/most-visited?category=X&limit=3`.
+- **AI re-classifier** continues to enrich niche articles with "Why it matters" blurbs (now visible in the Trending strip context too).
 
-### ✅ Previously completed (Iter 6 — May 15 evening session)
-- Cookie / Consent Banner, SEO basics (robots, sitemap, OG, JSON-LD), Search bar, AI Headline Re-classifier (Claude Haiku via Emergent LLM key).
+### ✅ Previously completed
+- Iter 7 (May 16, content density): Google News fallback layer + async httpx fetch — 944 → 2,451 articles. New `marathon` category with 32-race 2026 World Marathon Majors calendar. Publisher attribution preserved (entry.source.title surfacing).
+- Iter 6 (May 15 evening): Cookie/Consent Banner, SEO basics (robots.txt, sitemap.xml, OG tags, JSON-LD), Search bar, AI Headline Re-classifier (Claude Haiku via Emergent LLM key).
 
 ### 🚀 Remaining V1 launch to-do
 - **P0**: Lightweight admin view (key-protected) to read AdPartner applications without going into MongoDB directly.
 - **P0**: Address the "top banner area is naked" feedback (await user screenshot).
-- **P1**: Find working feeds for the 3 empty categories: **Table Tennis, Badminton, Surfing**.
+- **P1**: Find working feeds for the 3 empty categories: **Table Tennis, Badminton, Surfing** (now backed by Google News — done in Iter 7).
 
 ### 💰 Ready-to-wire when ad accounts are live
 - **P1**: Google AdSense publisher script + ad unit IDs into `<AdSlot>`. (User to apply soon — AdSense review takes 1–4 weeks.)
 - **P1**: Microsoft Audience Ads — same drop-in pattern.
 
 ### ✨ High-leverage post-launch
-- **P2**: "Trending in [Sport]" mini-strip — 3 most-clicked headlines in 24h. Doubles as premium AdPartner inventory.
 - **P2**: "Sponsored by [AdPartner]" chip under sport titles.
-- **P2**: `/api/featured-events` — moves GTWS panel from hardcoded to data-driven; lets UTMB / IronMan / Tour de France plug in.
-- **P2**: GTWS weekly scraper (cron) so the calendar stays current.
+- **P2**: GTWS weekly scraper (cron) so the calendar stays current automatically.
 - **P2**: Per-source publisher logo chips on stories.
 - **P2**: Infinite scroll + visitor-level click dedupe.
-- **P2**: Split App.js (~900 lines now) into `/components/*.jsx` before it crosses 1200.
+- **P2**: Split App.js (~1.2k lines now) into `/components/*.jsx`.
 - **P2**: "Try my feed" button on AdPartner form — validates RSS URL inline.
+- **P2**: Admin UI for `/api/featured-events` — add/edit panels without DB access.
 
 ### 🔮 V2 — after first ad revenue / partnerships
 - **P3**: AdPartner programmatic promotion engine (slotting rules + dashboard + analytics).
