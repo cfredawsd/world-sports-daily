@@ -1,17 +1,23 @@
-# World Sports Daily — PRD (living doc, last updated by E1 before user's GitHub setup)
+# World Sports Daily — PRD (living doc)
+
+_Last updated: Iter 8, May 16 2026 — P1 batch (Featured Events + Trending) + GTWS dead-code prune._
 
 ## Status snapshot
-The MVP is functionally complete and tested. User is about to set up GitHub and push the codebase as their backup.
+The site is feature-complete for an investor/AdPartner soft launch: 27 sports tabs, 2,451+ articles across all categories, AI-enriched "Why it matters" blurbs, 4 data-driven featured-event panels (GTWS, UTMB, IronMan, Tour de France), Trending-in-Sport strip, Marathons calendar (32 races), live ticker, search, cookie consent, SEO (sitemap/robots/OG/JSON-LD).
 
-**Just completed (May 15 morning)**: Massive content-source expansion from 20 → 69 RSS sources, backend categories expanded from 8 → 24, and frontend SPORTS catalog updated so each sport now has its own dedicated `cat` (most no longer rely on keyword fallback). 944 articles ingested across 21 of 24 categories on first refresh. Added per-feed 10s timeout so unreachable feeds (e.g. nba.com timed out) don't hang the whole ingest. Added fallback hero images for every new category.
+**Last few iterations**:
+- **Iter 8 (May 16)**: `/api/featured-events` data-driven panels + "Trending in [Sport]" 24h click rail. Pruned 64 lines of static GTWS dead code.
+- **Iter 7 (May 16)**: Diagnosed "no content" — most league RSS URLs are DEAD. Added Google News fallback layer (35 feeds) + async httpx fetch. 944 → 2,451 articles. New Marathons category with 2026 calendar.
+- **Iter 6 (May 15 evening)**: Cookie/Consent Banner, SEO basics, Search bar, AI Headline Re-classifier (Claude Haiku via Emergent LLM key).
 
-**Empty categories awaiting better feeds (V1 backlog)**: `tabletennis`, `badminton`, `surfing` — the official sport-federation sites either don't expose RSS or block our request. These sport pages still render with an "empty state" message so users know we cover them.
+**Pending design feedback (still open)**: User said the **top banner area feels "a bit naked"** — they will return with a marked-up screenshot showing what to add. Hold off on touching the masthead until that arrives.
 
-**Pending design feedback (next session)**: User said the **top banner area feels "a bit naked"** — they will return with a marked-up screenshot showing exactly what to add. Hold off on the masthead/banner area until that arrives.
+**Empty categories status**: ✅ RESOLVED in Iter 7. Table Tennis / Badminton / Surfing now have 25 headlines each via Google News fallback feeds with real publisher attribution.
 
 ## Recent dialogue confirmed (process learnings)
-- Confirmed to user that nothing is lost between sessions — all code lives in `/app/`, all decisions live in this PRD. The headlines visually change every 20 min because RSS feeds refresh; the layout never changes.
-- User locking in now to do GitHub setup. After that, every code state will also live in their GitHub repo as off-platform insurance.
+- Confirmed to user that nothing is lost between sessions — all code lives in `/app/`, all decisions live in this PRD. The headlines visually change every 12h because RSS feeds refresh; the layout never changes.
+- User connected GitHub and confirmed the "Save to GitHub" one-click incremental push workflow works for them. Vercel/Netlify auto-rebuild from those pushes.
+- User confirmed PRD.md is the right home for backlog/ideas/todos. When the file crosses 700 lines we'll split into PRD.md + CHANGELOG.md + ROADMAP.md.
 
 ## Original problem
 User provided an HTML wireframe titled "World Sports Daily — The Front Page of Global Sports" and asked how to turn it into a dynamic site.
@@ -200,8 +206,11 @@ With backend category mapping + variant dropdowns:
 - The user values: simplicity, the editorial aesthetic, respect for publishers' IP, keeping the file structure clean.
 
 ## Next session restart guide
-1. Check this PRD first to absorb context.
-2. User will likely arrive with a printed/marked-up screenshot showing top-banner-area adds. Wait for it before touching that area.
-3. After that, natural next P0 items in order: cookie banner → SEO basics → admin inbox → AI re-classifier → dedicated feeds → search bar.
-4. Keep commits to GitHub small and labelled (one feature per push).
-5. Don't deploy until P0s are done — saves the 50-credit/month meter from starting prematurely.
+1. Read this PRD first to absorb context — Iter 8 snapshot at the top is the most recent state.
+2. User may arrive with a marked-up screenshot showing top-banner-area adds. **Wait for it before touching that area.**
+3. Suggested next P0 items in priority order:
+   a. Build `/admin` view (key-protected) for AdPartner applications inbox + (bonus) Featured Events CRUD form.
+   b. Apply user's masthead changes once screenshot lands.
+   c. Apply for Google AdSense + Microsoft Audience Ads.
+4. Don't deploy until P0s are done — saves the 50-credit/month meter from starting prematurely.
+5. Keep commits to GitHub small and labelled (one feature per "Save to GitHub" click is ideal).
