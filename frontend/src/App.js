@@ -1087,23 +1087,35 @@ function App() {
   return (
     <div className="App">
       <div className="wsd-page">
-        <header className="masthead" data-testid="masthead">
-          <div className="edition" data-testid="edition">
-            Edition · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · Issue 001
+        <header className="masthead masthead-banner-v2" data-testid="masthead">
+          <div className="masthead-toprow">
+            <div className="edition" data-testid="edition">
+              Edition · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · Issue 001
+            </div>
+            <div className="masthead-search-wrap">
+              <SearchBar
+                query={searchInput}
+                onChange={setSearchInput}
+                onSubmit={submitSearch}
+                onClear={clearSearch}
+              />
+            </div>
           </div>
-          <div className="masthead-lockup" onClick={() => { setView("home"); pickSport("all"); }} style={{ cursor: "pointer" }}>
-            <img src="/assets/wsd-globe.png" alt="" aria-hidden="true" className="masthead-globe" data-testid="masthead-globe" />
-            <img src="/assets/wsd-wordmark.png" alt="World Sports Daily" className="masthead-wordmark" data-testid="masthead-wordmark" />
+          <div
+            className="masthead-banner"
+            onClick={() => { setView("home"); pickSport("all"); }}
+            style={{ cursor: "pointer" }}
+            data-testid="masthead-banner"
+          >
+            <img
+              src="/assets/wsd-banner.png"
+              alt="World Sports Daily"
+              className="masthead-banner-img"
+            />
           </div>
-          <div className="tagline">
+          <div className="tagline tagline-centered">
             The front page of global sports. Headlines from the publishers that cover the game — delivered straight, no clickbait rewrites.
           </div>
-          <SearchBar
-            query={searchInput}
-            onChange={setSearchInput}
-            onSubmit={submitSearch}
-            onClear={clearSearch}
-          />
         </header>
 
         {view === "adpartner" ? (
