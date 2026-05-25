@@ -1089,6 +1089,9 @@ function App() {
       <div className="wsd-page">
         <header className="masthead masthead-banner-v2" data-testid="masthead">
           <div className="masthead-toprow">
+            <div className="edition" data-testid="edition">
+              Edition · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · Issue 001
+            </div>
             <div className="masthead-search-wrap">
               <SearchBar
                 query={searchInput}
@@ -1104,9 +1107,6 @@ function App() {
             style={{ cursor: "pointer" }}
             data-testid="masthead-banner"
           >
-            <div className="edition edition-overlay" data-testid="edition">
-              Edition · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · Issue 001
-            </div>
             <img
               src="/assets/wsd-banner.png"
               alt="World Sports Daily"

@@ -1769,20 +1769,18 @@ a {
     --wsd-blue: #1f4e9d;
 }
 .masthead.masthead-banner-v2 {
-    padding: 8px 20px 4px;
+    padding: 6px 0 4px;
     background: var(--paper);
-    border-bottom: 2px solid var(--wsd-blue);  /* dark blue rule, closer to tagline */
+    border-bottom: 2px solid var(--wsd-blue);
     gap: 0;
+    align-items: stretch;
 }
-.masthead.masthead-banner-v2 .edition.edition-overlay {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    z-index: 2;
+.masthead.masthead-banner-v2 .edition {
+    position: static;
     margin: 0;
-    padding: 2px 8px;
-    background: rgba(255, 255, 255, 0.82);
-    border-radius: 2px;
+    padding: 0;
+    background: transparent;
+    border: none;
     font-family: "DM Mono", monospace;
     font-size: 11px;
     letter-spacing: 0.08em;
@@ -1790,13 +1788,16 @@ a {
     color: var(--wsd-blue);
     line-height: 1.1;
     white-space: nowrap;
+    align-self: center;
 }
 .masthead-toprow {
     display: flex;
     align-items: center;
-    justify-content: flex-end;   /* search aligned all the way right */
+    justify-content: space-between;   /* edition LEFT, search RIGHT */
+    width: 100%;                       /* span full masthead so the ends align */
     gap: 16px;
-    margin-bottom: 6px;
+    padding: 0 4px;                    /* hairline inset to match banner edges */
+    margin-bottom: 4px;
 }
 .masthead-search-wrap {
     flex: 0 0 auto;
