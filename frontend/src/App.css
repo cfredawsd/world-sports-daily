@@ -6,8 +6,8 @@
 
 :root {
     --ink: #0b0b0c;
-    --paper: #f4efe6;
-    --paper-2: #ece6d8;
+    --paper: #f1f5fb;
+    --paper-2: #e6ecf5;
     --rule: #1b1b1d;
     --signal: #ff3024;
     --lane: #ffd23b;
@@ -1771,7 +1771,7 @@ a {
 .masthead.masthead-banner-v2 {
     padding: 6px 0 4px;
     background: var(--paper);
-    border-bottom: 2px solid var(--wsd-blue);
+    border-bottom: 4px double var(--wsd-blue);   /* double-line rule */
     gap: 0;
     align-items: stretch;
 }
@@ -1825,6 +1825,11 @@ a {
     font-size: 10px;
     padding: 3px 8px;
     letter-spacing: 0.05em;
+    background: var(--wsd-blue);
+    color: #fff;
+}
+.masthead-search-wrap .searchbar-submit:hover {
+    background: #16407d;   /* slightly darker on hover */
 }
 .masthead-search-wrap .searchbar-clear {
     font-size: 11px;
