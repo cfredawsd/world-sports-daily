@@ -34,6 +34,9 @@ try:
 except Exception:  # pragma: no cover — library is pre-installed in env
     _HAS_LLM = False
 
+import editor_auth
+import sources_routes
+
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
 
@@ -406,9 +409,22 @@ async def _fetch_feed(source: dict) -> List[dict]:
 
 
 async def refresh_all_feeds() -> int:
-    """Pull every configured feed and upsert articles in MongoDB."""
-    logger.info("Refreshing %d RSS sources…", len(RSS_SOURCES))
-    results = await asyncio.gather(*[_fetch_feed(s) for s in RSS_SOURCES], return_exceptions=True)
+    """Pull every ENABLED feed (from db.feed_sources) and upsert articles."""
+    sources = await sources_routes.load_enabled_sources(db)
+    if not sources:
+        # First-run fallback before migration completes
+        sources = [{**s, "id": s.get("name")} for s in RSS_SOURCES]
+    logger.info("Refreshing %d enabled feed sources…", len(sources))
+
+    async def _fetch_and_record(src: dict):
+        items = await _fetch_feed(src)
+        sid = src.get("id")
+        if sid:
+            status = "ok" if items else "empty"
+            await sources_routes.record_fetch_result(db, sid, status, len(items) if items else 0)
+        return items
+
+    results = await asyncio.gather(*[_fetch_and_record(s) for s in sources], return_exceptions=True)
 
     total = 0
     for items in results:
@@ -889,6 +905,10 @@ async def live_scores():
 # ---------------------------------------------------------------------------
 # App wiring & scheduler
 # ---------------------------------------------------------------------------
+# Mount editor auth + sources CRUD onto the same /api router BEFORE include
+editor_auth.attach(api_router, db)
+sources_routes.attach(api_router, db, CATEGORIES)
+
 app.include_router(api_router)
 app.add_middleware(
     CORSMiddleware,
@@ -910,9 +930,15 @@ async def on_startup():
     await db.adpartner_applications.create_index("submitted_at")
     await db.featured_events.create_index("id", unique=True)
     await db.featured_events.create_index([("sport_category", 1), ("order", 1)])
+    await db.feed_sources.create_index("id", unique=True)
+    await db.feed_sources.create_index([("category", 1), ("enabled", 1)])
+    await db.editor_login_attempts.create_index("identifier")
     seeded = await _seed_featured_events()
     if seeded:
         logger.info("Seeded %d featured events", seeded)
+    migrated = await sources_routes.migrate_sources_to_db(db, RSS_SOURCES)
+    if migrated:
+        logger.info("Migrated %d hardcoded feeds into db.feed_sources", migrated)
 
     count = await db.articles.count_documents({})
     if count == 0:

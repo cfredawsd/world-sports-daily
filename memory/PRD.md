@@ -1,13 +1,15 @@
 # World Sports Daily — PRD (living doc)
 
-_Last updated: Iter 8, May 16 2026 — P1 batch (Featured Events + Trending) + GTWS dead-code prune._
+_Last updated: Iter 9, June 12 2026 — Editorial Staff Command Center + Master Source Dashboard live._
 
 ## Status snapshot
-The site is feature-complete for an investor/AdPartner soft launch: 27 sports tabs, 2,451+ articles across all categories, AI-enriched "Why it matters" blurbs, 4 data-driven featured-event panels (GTWS, UTMB, IronMan, Tour de France), Trending-in-Sport strip, Marathons calendar (32 races), live ticker, search, cookie consent, SEO (sitemap/robots/OG/JSON-LD).
+WSD now has its first editor-facing back-office. A single shared editor account (`EditorWSDAllaccess`) signs in via the footer "Editorial Staff" link, lands on a Command Center hub with 6 module cards, and can open a fully-functional Master Source Dashboard that CRUDs the 129 RSS feeds previously hardcoded in `server.py`. The hardcoded list is now seeded into MongoDB on first boot (`db.feed_sources`); `refresh_all_feeds()` reads from the DB on every cycle. The 5 sister modules (Articles Inbox, Templates Library, Pages Manager, Featured Events, AdPartner Inbox) are scaffolded as "next session" cards.
 
 **Last few iterations**:
-- **Iter 8 (May 16)**: `/api/featured-events` data-driven panels + "Trending in [Sport]" 24h click rail. Pruned 64 lines of static GTWS dead code.
-- **Iter 7 (May 16)**: Diagnosed "no content" — most league RSS URLs are DEAD. Added Google News fallback layer (35 feeds) + async httpx fetch. 944 → 2,451 articles. New Marathons category with 2026 calendar.
+- **Iter 9 (Jun 12)**: Editorial Staff auth + Command Center shell + Master Source Dashboard v1 (full CRUD, toggle, test, Google News query builder helper, live preview). RSS_SOURCES migrated from code to `db.feed_sources`. JWT-based session token in sessionStorage. Brute-force lockout (5 fails → 15 min). Footer link "Editorial Staff". Newspaper convention adopted globally.
+- **Iter 8 (May 25 evening)**: User-uploaded `WSD_logo_banner_v2.png` banner replaces the old globe+wordmark lockup. Edition line top-left, Search bar top-right, both aligned to masthead ends. Dark-blue accents throughout. Page background switched from cream tan to almost-white blue. Double-line dark-blue rule under masthead.
+- **Iter 8 (May 16)**: Featured Events `/api/featured-events` data-driven panels + "Trending in [Sport]" 24h click rail. GTWS dead code pruned.
+- **Iter 7 (May 16)**: Google News fallback layer + async httpx fetch — 944 → 2,451 articles. Marathons category with 32-race 2026 calendar.
 - **Iter 6 (May 15 evening)**: Cookie/Consent Banner, SEO basics, Search bar, AI Headline Re-classifier (Claude Haiku via Emergent LLM key).
 
 **Pending design feedback (still open)**: User said the **top banner area feels "a bit naked"** — they will return with a marked-up screenshot showing what to add. Hold off on touching the masthead until that arrives.

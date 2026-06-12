@@ -1877,3 +1877,438 @@ a {
     .tagline.tagline-centered { font-size: 13px; }
 }
 
+
+/* ============================================================================
+   Editorial Staff — Command Center, login, dashboards
+   ========================================================================== */
+.editor-shell {
+    min-height: 70vh;
+    padding: 24px 28px 80px;
+    background: var(--paper);
+}
+.editor-back {
+    background: none;
+    border: 1px solid var(--wsd-blue);
+    color: var(--wsd-blue);
+    padding: 4px 10px;
+    font-family: "DM Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 120ms ease;
+}
+.editor-back:hover { background: var(--wsd-blue); color: #fff; }
+
+/* ---------- Login card ---------- */
+.editor-login-card {
+    max-width: 440px;
+    margin: 48px auto 0;
+    padding: 32px 28px;
+    background: #fff;
+    border: 2px solid var(--wsd-blue);
+    box-shadow: 6px 6px 0 var(--ink);
+}
+.editor-login-eyebrow {
+    font-family: "DM Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--signal);
+    margin-bottom: 4px;
+}
+.editor-login-title {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 34px;
+    color: var(--wsd-blue);
+    margin: 0 0 6px;
+    letter-spacing: 0.02em;
+}
+.editor-login-sub {
+    font-family: "Newsreader", Georgia, serif;
+    font-style: italic;
+    color: var(--muted);
+    margin: 0 0 22px;
+}
+.editor-login-form { display: flex; flex-direction: column; gap: 14px; }
+.editor-login-form label { display: flex; flex-direction: column; gap: 4px; }
+.editor-login-form label span {
+    font-family: "DM Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+}
+.editor-login-form input {
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    padding: 8px 10px;
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 15px;
+    outline: none;
+}
+.editor-login-form input:focus { border-color: var(--wsd-blue); box-shadow: 2px 2px 0 var(--wsd-blue); }
+.editor-login-error {
+    background: #fef2f0;
+    border-left: 4px solid var(--signal);
+    padding: 8px 10px;
+    color: var(--signal);
+    font-family: "DM Mono", monospace;
+    font-size: 12px;
+}
+.editor-login-btn {
+    background: var(--wsd-blue);
+    color: #fff;
+    border: none;
+    padding: 12px;
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 120ms ease;
+}
+.editor-login-btn:hover { background: #16407d; }
+.editor-login-btn:disabled { opacity: 0.5; cursor: wait; }
+
+/* ---------- Command Center top bar + header ---------- */
+.cc-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+.cc-user {
+    font-family: "DM Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+}
+.cc-user strong { color: var(--wsd-blue); margin: 0 8px; }
+.cc-logout {
+    background: none;
+    border: 1px solid var(--signal);
+    color: var(--signal);
+    padding: 3px 10px;
+    font-family: "DM Mono", monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    margin-left: 6px;
+}
+.cc-logout:hover { background: var(--signal); color: #fff; }
+.cc-header { margin: 8px 0 28px; padding-bottom: 18px; border-bottom: 4px double var(--wsd-blue); }
+.cc-eyebrow {
+    font-family: "DM Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--signal);
+    text-transform: uppercase;
+}
+.cc-title {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: clamp(34px, 4.5vw, 52px);
+    color: var(--wsd-blue);
+    margin: 4px 0 6px;
+    letter-spacing: 0.02em;
+}
+.cc-sub {
+    font-family: "Newsreader", Georgia, serif;
+    color: var(--ink);
+    margin: 0;
+    font-size: 15px;
+}
+
+/* ---------- Command Center card grid ---------- */
+.cc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+}
+.cc-card {
+    text-align: left;
+    background: #fff;
+    border: 1.5px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--wsd-blue);
+    padding: 18px;
+    cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.cc-card:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--wsd-blue); }
+.cc-card:disabled { opacity: 0.6; cursor: not-allowed; }
+.cc-card-eyebrow {
+    font-family: "DM Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--signal);
+}
+.cc-card-title {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 22px;
+    color: var(--wsd-blue);
+    letter-spacing: 0.02em;
+}
+.cc-card-desc { font-family: "Newsreader", Georgia, serif; color: var(--ink); font-size: 14px; line-height: 1.4; }
+.cc-card-status {
+    margin-top: 6px;
+    font-family: "DM Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--wsd-blue);
+}
+.cc-card-next .cc-card-status { color: var(--muted); }
+
+/* ---------- Sources dashboard ---------- */
+.src-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 0 14px;
+}
+.src-controls input[type="search"] {
+    flex: 1 1 240px;
+    min-width: 200px;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    padding: 6px 10px;
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 14px;
+}
+.src-controls select {
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    padding: 6px 8px;
+    font-family: "DM Mono", monospace;
+    font-size: 12px;
+}
+.src-add-btn {
+    background: var(--wsd-blue);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+}
+.src-add-btn:hover { background: #16407d; }
+
+.src-empty { padding: 32px; text-align: center; color: var(--muted); font-family: "Newsreader", serif; font-style: italic; }
+
+.src-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1.5px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--wsd-blue);
+}
+.src-table th {
+    background: var(--wsd-blue);
+    color: #fff;
+    text-align: left;
+    padding: 8px 10px;
+    font-family: "DM Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-right: 1px solid #2c5fb0;
+}
+.src-table td {
+    padding: 6px 10px;
+    border-top: 1px solid #e2e7ee;
+    font-size: 13px;
+    vertical-align: top;
+    font-family: "Newsreader", Georgia, serif;
+}
+.src-row-off { background: #f3f5f8; opacity: 0.65; }
+.src-toggle {
+    border: none;
+    padding: 3px 10px;
+    font-family: "DM Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    min-width: 44px;
+}
+.src-toggle.on { background: #1f7a32; color: #fff; }
+.src-toggle.off { background: #ccc; color: var(--ink); }
+.src-type-pill {
+    display: inline-block;
+    padding: 2px 6px;
+    font-family: "DM Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-radius: 2px;
+}
+.src-type-direct { background: #e0efde; color: #1f7a32; }
+.src-type-google_news { background: #e3edfa; color: var(--wsd-blue); }
+.src-type-catchall { background: #fff4d6; color: #8a6500; }
+.src-name { max-width: 280px; }
+.src-url { font-family: "DM Mono", monospace; font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
+.src-time { font-family: "DM Mono", monospace; font-size: 11px; color: var(--muted); }
+.src-ok { color: #1f7a32; font-weight: 600; }
+.src-warn { color: #b14a00; font-weight: 600; }
+.src-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.src-actions button {
+    background: #fff;
+    border: 1px solid var(--ink);
+    padding: 3px 8px;
+    font-family: "DM Mono", monospace;
+    font-size: 10.5px;
+    cursor: pointer;
+}
+.src-actions button:hover { background: var(--wsd-blue); color: #fff; border-color: var(--wsd-blue); }
+.src-actions .src-danger:hover { background: var(--signal); border-color: var(--signal); }
+
+/* ---------- Modals ---------- */
+.src-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 11, 12, 0.55);
+    z-index: 5000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px;
+    overflow-y: auto;
+}
+.src-modal {
+    width: 100%;
+    max-width: 640px;
+    background: #fff;
+    border: 2px solid var(--wsd-blue);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 20px 22px;
+}
+.src-modal-narrow { max-width: 480px; }
+.src-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.src-modal-head h2 { font-family: "Bebas Neue", sans-serif; font-size: 26px; color: var(--wsd-blue); margin: 0; letter-spacing: 0.02em; }
+.src-modal-close { background: none; border: none; font-size: 18px; cursor: pointer; }
+.src-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.src-tabs button {
+    background: #fff;
+    border: 1px solid var(--ink);
+    padding: 5px 10px;
+    font-family: "DM Mono", monospace;
+    font-size: 11px;
+    cursor: pointer;
+}
+.src-tabs button.active { background: var(--wsd-blue); color: #fff; border-color: var(--wsd-blue); }
+.src-form-row { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+.src-form-row label { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.src-form-row button {
+    background: var(--wsd-blue);
+    color: #fff;
+    border: none;
+    padding: 7px 12px;
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+}
+.src-form-row button:disabled { opacity: 0.5; cursor: wait; }
+.src-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 8px 0 12px;
+}
+.src-form-grid label { display: flex; flex-direction: column; gap: 4px; }
+.src-form-grid label span,
+.src-form-row label span {
+    font-family: "DM Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.src-form-grid input,
+.src-form-grid select,
+.src-form-grid textarea,
+.src-form-row input {
+    border: 1.5px solid var(--ink);
+    padding: 6px 8px;
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 13px;
+    background: #fff;
+    outline: none;
+}
+.src-form-grid textarea { resize: vertical; min-height: 48px; }
+.src-form-wide { grid-column: span 2; }
+.src-preview-box {
+    background: #f1f5fb;
+    border-left: 4px solid var(--wsd-blue);
+    padding: 10px 12px;
+    margin: 8px 0 12px;
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 13px;
+}
+.src-preview-box.ok { border-left-color: #1f7a32; }
+.src-preview-box.bad { border-left-color: var(--signal); background: #fef2f0; }
+.src-preview-status {
+    font-family: "DM Mono", monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+.src-preview-box ul { margin: 4px 0 0; padding-left: 18px; }
+.src-preview-box li { margin-bottom: 4px; }
+.src-preview-link a { font-family: "DM Mono", monospace; font-size: 11px; color: var(--muted); word-break: break-all; }
+.src-form-error {
+    background: #fef2f0;
+    border-left: 4px solid var(--signal);
+    padding: 8px 10px;
+    color: var(--signal);
+    font-family: "DM Mono", monospace;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+.src-modal-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.src-btn-ghost {
+    background: #fff;
+    border: 1px solid var(--ink);
+    padding: 7px 14px;
+    font-family: "DM Mono", monospace;
+    font-size: 12px;
+    cursor: pointer;
+}
+.src-btn-primary {
+    background: var(--wsd-blue);
+    color: #fff;
+    border: none;
+    padding: 7px 16px;
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+}
+.src-btn-primary:disabled { opacity: 0.5; cursor: wait; }
+
+/* ---------- Toast ---------- */
+.src-toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--wsd-blue);
+    color: #fff;
+    padding: 10px 18px;
+    font-family: "DM Mono", monospace;
+    font-size: 12px;
+    box-shadow: 4px 4px 0 var(--ink);
+    z-index: 6000;
+    letter-spacing: 0.04em;
+}
+
+/* ---------- Footer Editorial Staff link styling ---------- */
+.foot-link-staff {
+    color: var(--wsd-blue) !important;
+    font-weight: 600;
+}
+

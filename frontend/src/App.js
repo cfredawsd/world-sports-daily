@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import "@/App.css";
+import {
+  EditorLoginView,
+  CommandCenterView,
+  SourcesDashboardView,
+  getEditorToken,
+} from "./EditorialStaff";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -1118,7 +1124,34 @@ function App() {
           </div>
         </header>
 
-        {view === "adpartner" ? (
+        {view === "editor-login" ? (
+          <EditorLoginView
+            onBack={() => setView("home")}
+            onSignedIn={() => setView("editor-center")}
+          />
+        ) : view === "editor-center" ? (
+          getEditorToken() ? (
+            <CommandCenterView
+              username="EditorWSDAllaccess"
+              onBack={() => setView("home")}
+              onLogout={() => { sessionStorage.removeItem("wsd_editor_token"); setView("home"); }}
+              onOpen={(id) => setView(`editor-${id}`)}
+            />
+          ) : (
+            <EditorLoginView onBack={() => setView("home")} onSignedIn={() => setView("editor-center")} />
+          )
+        ) : view === "editor-sources" ? (
+          getEditorToken() ? (
+            <SourcesDashboardView
+              username="EditorWSDAllaccess"
+              categories={SPORTS.filter((s) => s.cat).map((s) => s.cat)}
+              onBack={() => setView("editor-center")}
+              onLogout={() => { sessionStorage.removeItem("wsd_editor_token"); setView("home"); }}
+            />
+          ) : (
+            <EditorLoginView onBack={() => setView("home")} onSignedIn={() => setView("editor-sources")} />
+          )
+        ) : view === "adpartner" ? (
           <AdPartnerView onBack={() => setView("home")} onGoto={(v) => setView(v)} />
         ) : view === "privacy" ? (
           <PrivacyView onBack={() => setView("home")} />
@@ -1202,6 +1235,13 @@ function App() {
               <button className="foot-link" onClick={() => setView("terms")} data-testid="footer-terms">Terms of Service</button>
               <span aria-hidden="true">·</span>
               <button className="foot-link" onClick={() => setView("adpartner")} data-testid="footer-adpartner">AdPartners</button>
+              <span aria-hidden="true">·</span>
+              <button
+                className="foot-link foot-link-staff"
+                onClick={() => setView(getEditorToken() ? "editor-center" : "editor-login")}
+                data-testid="footer-editorial-staff"
+                title="Editorial staff only"
+              >Editorial Staff</button>
             </div>
           </div>
           <div style={{ display: "flex", gap: 10 }}>
