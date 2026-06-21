@@ -983,6 +983,7 @@ function App() {
   });
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [trending, setTrending] = useState([]);
+  const [edition, setEdition] = useState({ issue_number: 1 });
 
   const sport = useMemo(() => SPORTS.find((s) => s.id === activeSport) || SPORTS[0], [activeSport]);
 
@@ -1044,6 +1045,18 @@ function App() {
   useEffect(() => { loadScores(); const id = setInterval(loadScores, 60_000); return () => clearInterval(id); }, [loadScores]);
   useEffect(() => { loadFeaturedEvents(sport.cat); }, [loadFeaturedEvents, sport.cat]);
   useEffect(() => { loadTrending(sport.cat); }, [loadTrending, sport.cat]);
+  useEffect(() => {
+    axios.get(`${API}/edition`).then((r) => setEdition(r.data || { issue_number: 1 })).catch(() => {});
+  }, []);
+
+  const editionLine = useMemo(() => {
+    const today = new Date();
+    const dateStr = today.toLocaleDateString(undefined, {
+      weekday: "long", month: "long", day: "numeric", year: "numeric",
+    });
+    const issueStr = String(edition.issue_number || 1).padStart(3, "0");
+    return `${dateStr} Edition: Issue ${issueStr}`;
+  }, [edition.issue_number]);
 
   const registerClick = async (a) => { try { await axios.post(`${API}/news/click`, { article_id: a.id }); } catch { /* noop */ } };
   const openArticle = (a) => { registerClick(a); window.open(a.url, "_blank", "noopener,noreferrer"); };
@@ -1097,9 +1110,7 @@ function App() {
       <div className="wsd-page">
         <header className="masthead masthead-banner-v2" data-testid="masthead">
           <div className="masthead-toprow">
-            <div className="edition" data-testid="edition">
-              Edition · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · Issue 001
-            </div>
+            <div className="edition" data-testid="edition">{editionLine}</div>
             <div className="masthead-search-wrap">
               <SearchBar
                 query={searchInput}
@@ -1126,7 +1137,13 @@ function App() {
           </div>
         </header>
 
-        {/* Leaderboard ad BELOW the masthead — visible to all viewport sizes */}
+        {/* LIVE TICKER — full-bleed, sits immediately under the masthead's
+            double-blue rule. Always present, regardless of active sport. */}
+        <div className="top-strip-fullbleed" data-testid="top-strip-ticker">
+          <LiveTicker scores={scores} />
+        </div>
+
+        {/* LEADERBOARD ad — full available width, right under the ticker. */}
         <div className="below-banner-ad" data-testid="below-banner-ad">
           <AdSlot size="leaderboard" network="google" />
         </div>
@@ -1167,17 +1184,13 @@ function App() {
         ) : (
           <div className="content-with-rails" data-testid="content-with-rails">
             <aside className="content-rail content-rail-left" data-testid="content-rail-left">
-              <div className="rail-ad-sticky">
-                <AdSlot size="rectangle" network="google" />
-              </div>
-              <div className="rail-ad-sticky rail-ad-second">
-                <AdSlot size="rectangle" network="microsoft" />
-              </div>
+              <div className="rail-ad"><AdSlot size="rectangle" network="google" /></div>
+              <div className="rail-ad"><AdSlot size="rectangle" network="microsoft" /></div>
+              <div className="rail-ad"><AdSlot size="halfpage" network="google" /></div>
             </aside>
             <main className="content-main">
             {activeSport === "all" && (
               <>
-                <LiveTicker scores={scores} />
                 <BriefStrip articles={frontPage} onOpenArticle={openArticle} />
                 {!loading && <TopGlobeSection articles={frontPage} onOpen={openArticle} />}
                 <div className="d-topbanner-wrap"><AdSlot size="leaderboard" network="google" /></div>
@@ -1241,12 +1254,9 @@ function App() {
             <div className="d-bottombanner-wrap"><AdSlot size="billboard" network="microsoft" /></div>
             </main>
             <aside className="content-rail content-rail-right" data-testid="content-rail-right">
-              <div className="rail-ad-sticky">
-                <AdSlot size="rectangle" network="microsoft" />
-              </div>
-              <div className="rail-ad-sticky rail-ad-second">
-                <AdSlot size="rectangle" network="google" />
-              </div>
+              <div className="rail-ad"><AdSlot size="rectangle" network="microsoft" /></div>
+              <div className="rail-ad"><AdSlot size="rectangle" network="google" /></div>
+              <div className="rail-ad"><AdSlot size="halfpage" network="microsoft" /></div>
             </aside>
           </div>
         )}

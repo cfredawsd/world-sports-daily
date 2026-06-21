@@ -444,8 +444,8 @@ async def refresh_all_feeds() -> int:
         if old_ids:
             await db.articles.delete_many({"id": {"$in": old_ids}})
     logger.info("Refresh complete: upserted %d items", total)
-    # Fire the AI re-classifier in the background — never block the refresh on it.
     asyncio.create_task(reclassify_niche(limit=25))
+    asyncio.create_task(_bump_issue())
     return total
 
 
@@ -658,7 +658,35 @@ async def register_click(payload: ClickIn, request: Request):
 async def manual_refresh():
     total = await refresh_all_feeds()
     enriched = await reclassify_niche(limit=25)
+    await _bump_issue()
     return {"ok": True, "upserted": total, "enriched": enriched}
+
+
+async def _bump_issue() -> int:
+    """Increment the home-page edition counter. Called after every refresh."""
+    doc = await db.site_meta.find_one_and_update(
+        {"_id": "edition"},
+        {"$inc": {"issue_number": 1}, "$set": {"last_updated": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+        return_document=True,
+    )
+    return (doc or {}).get("issue_number", 1)
+
+
+@api_router.get("/edition")
+async def get_edition():
+    """Returns the current edition number + last-updated timestamp.
+    Frontend uses this to render the masthead edition line."""
+    doc = await db.site_meta.find_one({"_id": "edition"})
+    if not doc:
+        # First read — seed at 1 and return.
+        await db.site_meta.insert_one({
+            "_id": "edition",
+            "issue_number": 1,
+            "last_updated": datetime.now(timezone.utc).isoformat(),
+        })
+        return {"issue_number": 1, "last_updated": datetime.now(timezone.utc).isoformat()}
+    return {"issue_number": doc.get("issue_number", 1), "last_updated": doc.get("last_updated")}
 
 
 @api_router.post("/news/reclassify")
