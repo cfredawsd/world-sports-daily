@@ -44,3 +44,10 @@
 - **What**: Cookie/fingerprint each visitor so click counts reflect unique reads, not browser refreshes.
 - **Why deferred**: Current click rail works fine for relative ranking. Privacy-banner-friendly approach needed.
 - **Trigger to revisit**: When AdPartners ask "how many people read my article?"
+
+---
+
+## Editor Audit Log (`/api/editor/audit`)
+- **What**: Every editor action (toggle source, edit feed, delete, publish a page, etc.) writes a row into `db.editor_audit` with `{timestamp, ip, username, action, resource_type, resource_id, before, after}`. Surfaced in the Command Center as a feed of recent activity and a "filter by resource" search.
+- **Why deferred**: User added to V2 — single shared account means audit is less urgent than feature work. Promote to P1 the day a second editor logs in or when an editor wants undo.
+- **Trigger to revisit**: Onboarding a second editor account, OR first time someone asks "what changed yesterday?"
