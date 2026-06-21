@@ -1769,11 +1769,18 @@ a {
     --wsd-blue: #1f4e9d;
 }
 .masthead.masthead-banner-v2 {
+    /* break out of .wsd-page's max-width:1320px so the banner spans the
+       full viewport — uses the negative-margin trick that doesn't trigger
+       horizontal scroll. */
+    position: relative;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
     padding: 6px 0 4px;
     background: var(--paper);
-    border-bottom: 4px double var(--wsd-blue);   /* double-line rule */
+    border-bottom: 4px double var(--wsd-blue);
     gap: 0;
     align-items: stretch;
+    box-sizing: border-box;
 }
 .masthead.masthead-banner-v2 .edition {
     position: static;
@@ -1794,10 +1801,13 @@ a {
     display: flex;
     align-items: center;
     justify-content: space-between;   /* edition LEFT, search RIGHT */
-    width: 100%;                       /* span full masthead so the ends align */
+    width: 100%;
+    max-width: 1320px;                 /* align with page content edges */
+    margin: 0 auto;
     gap: 16px;
-    padding: 0 4px;                    /* hairline inset to match banner edges */
+    padding: 0 20px;
     margin-bottom: 4px;
+    box-sizing: border-box;
 }
 .masthead-search-wrap {
     flex: 0 0 auto;
@@ -1836,18 +1846,40 @@ a {
     padding: 2px 6px;
 }
 
-/* Banner is the positioning container for the edition overlay */
+/* Banner row spans full viewport — image stretches edge-to-edge by default,
+   side flag ads (200×192) bracket it once the screen has room. */
+.masthead-banner-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 200px;
+    align-items: stretch;
+    width: 100%;
+    height: 192px;
+}
+.masthead-side-ad {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 192px;
+    padding: 0 4px;
+}
+.masthead-side-ad .adslot { max-width: 100%; height: 100%; max-height: 192px; }
+/* Below the breakpoint there's no room for side ads — banner takes the whole row. */
+@media (max-width: 1480px) {
+    .masthead-side-ad { display: none; }
+    .masthead-banner-row { grid-template-columns: 1fr; }
+}
 .masthead-banner {
     width: 100%;
+    height: 192px;
     line-height: 0;
     position: relative;
+    overflow: hidden;
 }
 .masthead-banner-img {
     display: block;
     width: 100%;
-    height: auto;
-    max-height: 192px;        /* shrunk 40% from 320px per user spec */
-    object-fit: contain;       /* keep full logo visible, don't crop */
+    height: 192px;
+    object-fit: cover;
     object-position: center;
 }
 /* Edition line — sits directly on top of the masthead banner, left aligned
@@ -1863,7 +1895,8 @@ a {
     font-size: clamp(15px, 1.3vw, 18px);
     line-height: 1.3;
     max-width: 920px;
-    margin: 6px auto 2px;     /* tight gap to the dark blue rule below */
+    margin: 6px auto 2px;
+    padding: 0 20px;
     white-space: normal;
     overflow: visible;
     text-overflow: clip;

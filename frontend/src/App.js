@@ -125,6 +125,8 @@ function AdSlot({ size = "rectangle", network = "google" }) {
     rectangle: { w: 300, h: 250, label: "300 × 250 Medium Rectangle" },
     halfpage: { w: 300, h: 600, label: "300 × 600 Half-Page" },
     billboard: { w: 970, h: 250, label: "970 × 250 Billboard" },
+    skyscraper: { w: 160, h: 600, label: "160 × 600 Wide Skyscraper" },
+    flag: { w: 200, h: 192, label: "200 × 192 Masthead Flag" },
   };
   const s = sizes[size] || sizes.rectangle;
   const netLabel = network === "microsoft" ? "Microsoft Advertising" : "Google Ads";
@@ -1108,16 +1110,27 @@ function App() {
             </div>
           </div>
           <div
-            className="masthead-banner"
-            onClick={() => { setView("home"); pickSport("all"); }}
-            style={{ cursor: "pointer" }}
-            data-testid="masthead-banner"
+            className="masthead-banner-row"
+            data-testid="masthead-banner-row"
           >
-            <img
-              src="/assets/wsd-banner.png"
-              alt="World Sports Daily"
-              className="masthead-banner-img"
-            />
+            <div className="masthead-side-ad masthead-side-ad-left" data-testid="masthead-side-ad-left">
+              <AdSlot size="flag" network="google" />
+            </div>
+            <div
+              className="masthead-banner"
+              onClick={() => { setView("home"); pickSport("all"); }}
+              style={{ cursor: "pointer" }}
+              data-testid="masthead-banner"
+            >
+              <img
+                src="/assets/wsd-banner.png"
+                alt="World Sports Daily"
+                className="masthead-banner-img"
+              />
+            </div>
+            <div className="masthead-side-ad masthead-side-ad-right" data-testid="masthead-side-ad-right">
+              <AdSlot size="flag" network="microsoft" />
+            </div>
           </div>
           <div className="tagline tagline-centered">
             The front page of global sports. Headlines from the publishers that cover the game — delivered straight, no clickbait rewrites.
