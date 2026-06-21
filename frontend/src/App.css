@@ -1846,8 +1846,8 @@ a {
     display: block;
     width: 100%;
     height: auto;
-    max-height: 320px;
-    object-fit: cover;
+    max-height: 192px;        /* shrunk 40% from 320px per user spec */
+    object-fit: contain;       /* keep full logo visible, don't crop */
     object-position: center;
 }
 /* Edition line — sits directly on top of the masthead banner, left aligned
@@ -1872,7 +1872,7 @@ a {
 @media (max-width: 700px) {
     .masthead-toprow { justify-content: center; }
     .masthead-search-wrap { width: 100%; max-width: 100%; }
-    .masthead-banner-img { max-height: 200px; }
+    .masthead-banner-img { max-height: 120px; }
     .edition.edition-overlay { font-size: 9px; top: 4px; left: 6px; }
     .tagline.tagline-centered { font-size: 13px; }
 }
