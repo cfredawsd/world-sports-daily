@@ -38,7 +38,7 @@ a {
 }
 
 .wsd-page {
-    max-width: 1320px;
+    max-width: 1680px;
     margin: 0 auto;
     padding: 18px 24px 80px;
 }
@@ -1800,9 +1800,9 @@ a {
 .masthead-toprow {
     display: flex;
     align-items: center;
-    justify-content: space-between;   /* edition LEFT, search RIGHT */
+    justify-content: space-between;
     width: 100%;
-    max-width: 1320px;                 /* align with page content edges */
+    max-width: 1680px;
     margin: 0 auto;
     gap: 16px;
     padding: 0 20px;
@@ -1846,28 +1846,7 @@ a {
     padding: 2px 6px;
 }
 
-/* Banner row spans full viewport — image stretches edge-to-edge by default,
-   side flag ads (200×192) bracket it once the screen has room. */
-.masthead-banner-row {
-    display: grid;
-    grid-template-columns: 200px 1fr 200px;
-    align-items: stretch;
-    width: 100%;
-    height: 192px;
-}
-.masthead-side-ad {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 192px;
-    padding: 0 4px;
-}
-.masthead-side-ad .adslot { max-width: 100%; height: 100%; max-height: 192px; }
-/* Below the breakpoint there's no room for side ads — banner takes the whole row. */
-@media (max-width: 1480px) {
-    .masthead-side-ad { display: none; }
-    .masthead-banner-row { grid-template-columns: 1fr; }
-}
+/* Banner row spans full viewport edge-to-edge — no side ads attached. */
 .masthead-banner {
     width: 100%;
     height: 192px;
@@ -1882,6 +1861,51 @@ a {
     object-fit: cover;
     object-position: center;
 }
+
+/* Leaderboard ad immediately under the masthead band */
+.below-banner-ad {
+    display: flex;
+    justify-content: center;
+    padding: 12px 20px;
+    margin-bottom: 4px;
+}
+
+/* Wide-screen content layout — 3-col content with sticky ad rails on the
+   sides. Rails appear ONLY on screens > 1380px (so the article columns
+   never get squeezed). At narrower widths the rails disappear and the
+   main content takes the full container — same as before. */
+.content-with-rails {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
+}
+.content-rail { display: none; }
+.content-main { min-width: 0; }
+@media (min-width: 1380px) {
+    .content-with-rails {
+        grid-template-columns: 200px minmax(0, 1fr) 200px;
+    }
+    .content-rail {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        align-self: stretch;
+    }
+    .rail-ad-sticky {
+        position: sticky;
+        top: 16px;
+        display: flex;
+        justify-content: center;
+    }
+    .rail-ad-second { position: static; margin-top: 32px; }
+}
+@media (min-width: 1620px) {
+    .content-with-rails {
+        grid-template-columns: 260px minmax(0, 1fr) 260px;
+    }
+}
+
 /* Edition line — sits directly on top of the masthead banner, left aligned
    to the masthead's left edge ("E" of EDITION lines up with banner left).
    The actual positioning rule is hoisted up above with stronger specificity. */

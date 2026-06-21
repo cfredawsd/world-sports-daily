@@ -1110,32 +1110,26 @@ function App() {
             </div>
           </div>
           <div
-            className="masthead-banner-row"
-            data-testid="masthead-banner-row"
+            className="masthead-banner"
+            onClick={() => { setView("home"); pickSport("all"); }}
+            style={{ cursor: "pointer" }}
+            data-testid="masthead-banner"
           >
-            <div className="masthead-side-ad masthead-side-ad-left" data-testid="masthead-side-ad-left">
-              <AdSlot size="flag" network="google" />
-            </div>
-            <div
-              className="masthead-banner"
-              onClick={() => { setView("home"); pickSport("all"); }}
-              style={{ cursor: "pointer" }}
-              data-testid="masthead-banner"
-            >
-              <img
-                src="/assets/wsd-banner.png"
-                alt="World Sports Daily"
-                className="masthead-banner-img"
-              />
-            </div>
-            <div className="masthead-side-ad masthead-side-ad-right" data-testid="masthead-side-ad-right">
-              <AdSlot size="flag" network="microsoft" />
-            </div>
+            <img
+              src="/assets/wsd-banner.png"
+              alt="World Sports Daily"
+              className="masthead-banner-img"
+            />
           </div>
           <div className="tagline tagline-centered">
             The front page of global sports. Headlines from the publishers that cover the game — delivered straight, no clickbait rewrites.
           </div>
         </header>
+
+        {/* Leaderboard ad BELOW the masthead — visible to all viewport sizes */}
+        <div className="below-banner-ad" data-testid="below-banner-ad">
+          <AdSlot size="leaderboard" network="google" />
+        </div>
 
         {view === "editor-login" ? (
           <EditorLoginView
@@ -1171,7 +1165,16 @@ function App() {
         ) : view === "terms" ? (
           <TermsView onBack={() => setView("home")} />
         ) : (
-          <>
+          <div className="content-with-rails" data-testid="content-with-rails">
+            <aside className="content-rail content-rail-left" data-testid="content-rail-left">
+              <div className="rail-ad-sticky">
+                <AdSlot size="rectangle" network="google" />
+              </div>
+              <div className="rail-ad-sticky rail-ad-second">
+                <AdSlot size="rectangle" network="microsoft" />
+              </div>
+            </aside>
+            <main className="content-main">
             {activeSport === "all" && (
               <>
                 <LiveTicker scores={scores} />
@@ -1236,7 +1239,16 @@ function App() {
             )}
 
             <div className="d-bottombanner-wrap"><AdSlot size="billboard" network="microsoft" /></div>
-          </>
+            </main>
+            <aside className="content-rail content-rail-right" data-testid="content-rail-right">
+              <div className="rail-ad-sticky">
+                <AdSlot size="rectangle" network="microsoft" />
+              </div>
+              <div className="rail-ad-sticky rail-ad-second">
+                <AdSlot size="rectangle" network="google" />
+              </div>
+            </aside>
+          </div>
         )}
 
         <footer className="foot" data-testid="footer">
